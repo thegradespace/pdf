@@ -8,7 +8,8 @@
 //! (the same verbs as the desktop app's command-line flags and the future control channel).
 //! `--ocr-verify on` ignores any file and instead builds a synthetic scanned page, recognizes
 //! it with the real engines (models required: `cargo xtask models`) and opens the OCR Verify
-//! screen on the result, as a reviewer sees it.
+//! screen on the result, as a reviewer sees it. `--recent a.pdf,b.pdf` fills the recent list (Home's cards), and
+//! `--home on` shows Home over an opened file (Home's Back to document).
 
 use std::time::{Duration, Instant};
 
@@ -66,6 +67,8 @@ fn main() -> Result<(), String> {
     let (mut size, mut scale) = (egui::vec2(1440.0, 900.0), 2.0f32);
     let mut width: Option<u32> = None;
     let mut ocr_verify = false;
+    let mut recent: Vec<String> = Vec::new();
+    let mut home = false;
     while let Some(a) = args.next() {
         match a.strip_prefix("--") {
             Some("size") => {
@@ -76,6 +79,8 @@ fn main() -> Result<(), String> {
             Some("scale") => scale = args.next().and_then(|v| v.parse().ok()).ok_or("bad --scale")?,
             Some("width") => width = Some(args.next().and_then(|v| v.parse().ok()).ok_or("bad --width")?),
             Some("ocr-verify") => ocr_verify = args.next().is_some_and(|v| v == "on"),
+            Some("recent") => recent = args.next().unwrap_or_default().split(',').filter(|p| !p.is_empty()).map(str::to_owned).collect(),
+            Some("home") => home = args.next().is_some_and(|v| v == "on"),
             Some(k) => opts.push((k.to_string(), args.next().unwrap_or_default())),
             None => file = Some(a),
         }
@@ -100,6 +105,13 @@ fn main() -> Result<(), String> {
             if let Err(e) = app.open_bytes(&cc.egui_ctx, &name, Some(f.clone()), bytes) {
                 eprintln!("shot: {f}: {e}");
             }
+        }
+        for (n, path) in recent.iter().enumerate() {
+            let name = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            app.recent.push(pdfcraft_ui_egui::RecentFile { name, path: path.clone(), pages: 3 + n * 5, size: 180_000 * (n + 1) });
+        }
+        if home {
+            app.active = None;
         }
         for (k, v) in &opts {
             if let Err(e) = app.set_option(&egui::Context::default(), k, v) {
