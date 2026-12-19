@@ -20,7 +20,7 @@ Gradespace Ltd and is not affiliated with or endorsed by the ArtCraft team.
 
 ## Status
 
-Early. Version 0.23.1 follows upstream's stable release 0.23.1. Builds are not yet signed for
+Early. Version 0.23.2 follows upstream's stable release 0.23.2. Builds are not yet signed for
 distribution: a build made with `scripts/gs-mac-app.sh` runs only on the Mac that built it. The
 Windows installer and the Linux packages are built unsigned on GitHub, to check the packaging
 (`.github/workflows/gs-installers.yml`).
