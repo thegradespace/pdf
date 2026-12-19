@@ -60,6 +60,10 @@ pub struct AppServices {
     recovery_dir: Option<PathBuf>,
     #[cfg(not(target_arch = "wasm32"))]
     updater: craft::update::updater::Updater,
+    /// The updater answers with Gradespace's own reply ([`crate::platform::updates::gradespace_check`]), so Help ▸
+    /// Check for updates shows a plain notice instead of a failed check.
+    #[cfg(not(target_arch = "wasm32"))]
+    gradespace_updates: bool,
     intake: FileIntake,
     #[cfg(not(target_arch = "wasm32"))]
     watch: craft::platform::watch::FileWatch<DocId>,
@@ -78,6 +82,8 @@ impl AppServices {
         #[cfg(not(target_arch = "wasm32"))] watch: craft::platform::watch::FileWatch<DocId>,
     ) -> Self {
         #[cfg(not(target_arch = "wasm32"))]
+        let gradespace_updates = update_source.is_none();
+        #[cfg(not(target_arch = "wasm32"))]
         let updater = {
             let updater = craft::update::updater::Updater::new(&UPDATE_APP, pdfcraft_engine::build_info::version().to_string());
             // Gradespace PDF: without a source of its own the check is answered here, never by
@@ -90,6 +96,8 @@ impl AppServices {
             recovery_dir,
             #[cfg(not(target_arch = "wasm32"))]
             updater,
+            #[cfg(not(target_arch = "wasm32"))]
+            gradespace_updates,
             intake,
             #[cfg(not(target_arch = "wasm32"))]
             watch: reload::document_watch(watch),
@@ -101,6 +109,7 @@ impl AppServices {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn with_updater(mut self, updater: craft::update::updater::Updater) -> Self {
         self.updater = updater;
+        self.gradespace_updates = false;
         self
     }
 
@@ -225,6 +234,8 @@ impl PdfCraftApp {
             recovery_dir,
             #[cfg(not(target_arch = "wasm32"))]
             updater,
+            #[cfg(not(target_arch = "wasm32"))]
+            gradespace_updates,
             intake,
             #[cfg(not(target_arch = "wasm32"))]
             watch,
@@ -353,6 +364,8 @@ impl PdfCraftApp {
             fill_text_default: fill_sign::TextBorder::NONE,
             #[cfg(not(target_arch = "wasm32"))]
             updater,
+            #[cfg(not(target_arch = "wasm32"))]
+            gradespace_updates,
             startup_check: false,
             printer_source: None,
             options_source: None,

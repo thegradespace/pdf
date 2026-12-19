@@ -24,6 +24,17 @@ pub(crate) fn gradespace_check() -> craft::update::updater::CheckSource {
     std::sync::Arc::new(move || Err(why.clone().into()))
 }
 
+/// What Help ▸ Check for updates says in the Gradespace build: the version, and that updates come from Gradespace.
+/// A plain notice, since nothing failed.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn gradespace_notice() -> String {
+    crate::i18n::fmt(
+        tl!("{product} {version}. Updates come from Gradespace; this copy does not update itself. New versions are at thegradespace.com."),
+        &[("product", crate::brand::PRODUCT), ("version", &pdfcraft_engine::build_info::version())],
+    )
+    .to_string()
+}
+
 impl PdfCraftApp {
     /// Whether the app asks for a newer release on its first frame (off until the desktop app turns it on).
     #[cfg(not(target_arch = "wasm32"))]
@@ -34,6 +45,14 @@ impl PdfCraftApp {
     /// Help ▸ Check for updates: ask for the latest release. The result dialog opens while the
     /// updater's status is not idle ([`Self::update_logic`]).
     pub fn check_for_updates(&mut self) {
+        // Gradespace PDF: nothing is checked, so the answer is a plain notice of the version and where updates come
+        // from, not the update dialog's failed check.
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.gradespace_updates {
+            let alert = craft::ui::dialog::Alert::new(tl!("Check for updates"), gradespace_notice()).ok_label(tl!("Close"));
+            self.dialogs.open(craft::ui::dialog::HostedAlert::new(alert));
+            return;
+        }
         #[cfg(not(target_arch = "wasm32"))]
         self.updater.check_now();
         #[cfg(target_arch = "wasm32")]
@@ -147,5 +166,22 @@ mod gradespace_updates {
     fn the_update_check_never_reaches_the_network_and_names_us() {
         let error = super::gradespace_check()().err().map(|e| e.to_string()).unwrap_or_default();
         assert!(error.contains("Gradespace PDF does not update itself"), "{error}");
+    }
+
+    /// Help ▸ Check for updates in the Gradespace build is a plain notice with the version and where updates come from:
+    /// no check runs, so no failure is reported and the update dialog stays closed.
+    #[test]
+    fn check_for_updates_is_a_plain_notice() {
+        use craft::update::stack_dialogs::UpdateCheckDialog;
+        use craft::update::updater::Status;
+        let mut app = crate::PdfCraftApp::for_unit_tests();
+        app.gradespace_updates = true;
+        app.check_for_updates();
+        assert!(app.dialogs.is_open::<craft::ui::dialog::HostedAlert>(), "the notice opens");
+        assert_eq!(app.updater.status(), &Status::Idle, "no check ran");
+        assert!(!app.dialogs.is_open::<UpdateCheckDialog>(), "the update dialog stays closed");
+        let notice = super::gradespace_notice();
+        assert!(notice.starts_with("Gradespace PDF "), "{notice}");
+        assert!(!crate::brand::names_upstream(&notice), "{notice}");
     }
 }

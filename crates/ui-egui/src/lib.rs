@@ -21,6 +21,7 @@ pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     bundle_id_override: Some("com.gradespace.pdf"),
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.gradespace.pdf.png")),
     accent: Some(brand::ACCENT),
+    tagline: "Reading, organising and protecting PDFs",
     ..craft::update::suite::PDFCRAFT
 };
 
@@ -401,6 +402,10 @@ pub struct PdfCraftApp {
     /// The update check, its prompt and the self-update.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) updater: craft::update::updater::Updater,
+    /// The updater answers with Gradespace's own reply, never a real check: Help ▸ Check for updates shows a plain
+    /// notice ([`platform::updates::gradespace_notice`]).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) gradespace_updates: bool,
     /// The desktop app asks for a newer release once it has started (Preferences permitting).
     pub(crate) startup_check: bool,
     /// Lists the Print dialog's printers in the background (the desktop app sets it; see
