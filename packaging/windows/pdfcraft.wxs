@@ -96,7 +96,7 @@
     </ComponentGroup>
     <?endif?>
     <ComponentGroup Id="PdfcraftFiles" Directory="INSTALLFOLDER">
-      <Component Id="PdfcraftApp" Guid="E724C1C6-091F-4E21-A685-80D089FDBE21">
+      <Component Id="PdfcraftApp" Guid="F4B5D845-56D7-480E-886D-74A426AF4D4F">
         <File Id="PdfcraftExe" Source="$(var.BinDir)\pdfcraft.exe" KeyPath="yes" />
 
         <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\pdfcraft.exe" Value="[#PdfcraftExe]" Type="string" />
@@ -138,12 +138,12 @@
            their icon from pdfcraft.exe, not the Icon table: Windows Installer keeps that copy under
            the ProductCode, which every release changes, so a taskbar pin made from a shortcut that
            named it shows a blank icon once an update removes the old release. -->
-      <Component Id="PdfcraftStartMenuShortcut" Directory="ProgramMenuFolder" Guid="DC028192-C233-4F99-9A77-ED458C60DF26">
+      <Component Id="PdfcraftStartMenuShortcut" Directory="ProgramMenuFolder" Guid="039B55AB-DF0E-4ECF-9D2E-8EE6672D90DF">
         <Shortcut Id="StartMenuShortcut" Name="Gradespace PDF" Description="Gradespace PDF PDF workbench" Target="[#PdfcraftExe]" WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKMU" Key="Software\Gradespace PDF\Shortcuts" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
       </Component>
 
-      <Component Id="PdfcraftDesktopShortcut" Directory="DesktopFolder" Guid="F6948627-32AB-4D78-8865-0FDF417CE442" Condition="INSTALLDESKTOPSHORTCUT = 1">
+      <Component Id="PdfcraftDesktopShortcut" Directory="DesktopFolder" Guid="AF578F53-505E-46C0-AF10-81699F1A4C7D" Condition="INSTALLDESKTOPSHORTCUT = 1">
         <Shortcut Id="DesktopShortcut" Name="Gradespace PDF" Description="Gradespace PDF PDF workbench" Target="[#PdfcraftExe]" WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKMU" Key="Software\Gradespace PDF\Shortcuts" Name="Desktop" Type="integer" Value="1" KeyPath="yes" />
       </Component>
@@ -155,7 +155,7 @@
            Windows 11 the entry is under "Show more options": the first-level menu only takes
            packaged apps' (IExplorerCommand) entries. Its own component with an HKLM key path, so
            INSTALLPDFCONTEXTMENU=0 leaves it out and uninstall removes it. -->
-      <Component Id="PdfcraftPdfContextMenu" Guid="439F084F-657D-4AC2-A4CC-F099C518D71F" Condition="INSTALLPDFCONTEXTMENU = 1">
+      <Component Id="PdfcraftPdfContextMenu" Guid="20A27B47-4E45-4902-A516-1AC4FE0683BA" Condition="INSTALLPDFCONTEXTMENU = 1">
         <RegistryValue Root="HKMU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\GradespacePDF.Edit" Value="Edit with Gradespace PDF" Type="string" KeyPath="yes" />
         <RegistryValue Root="HKMU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\GradespacePDF.Edit" Name="Icon" Value="&quot;[#PdfcraftExe]&quot;,0" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\GradespacePDF.Edit" Name="MultiSelectModel" Value="Document" Type="string" />
@@ -174,7 +174,7 @@
            INSTALLIMAGECONTEXTMENU=0 leaves it out and uninstall removes it. These rows were in
            PdfcraftApp up to 0.7.1; moving them is safe because MajorUpgrade removes the old version
            before installing (afterInstallValidate), so no old row is left behind. -->
-      <Component Id="PdfcraftImageContextMenu" Guid="1B783BF3-12DF-4588-AF80-E2CEA8BC1E5A" Condition="INSTALLIMAGECONTEXTMENU = 1">
+      <Component Id="PdfcraftImageContextMenu" Guid="9E51A657-16B2-43DB-BBC0-C3AB11673E37" Condition="INSTALLIMAGECONTEXTMENU = 1">
         <RegistryValue Root="HKMU" Key="Software\Classes\SystemFileAssociations\.png\shell\GradespacePDF.CreatePdf" Value="Create PDF with Gradespace PDF…" Type="string" KeyPath="yes" />
         <RegistryValue Root="HKMU" Key="Software\Classes\SystemFileAssociations\.png\shell\GradespacePDF.CreatePdf" Name="MultiSelectModel" Value="Single" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\SystemFileAssociations\.png\shell\GradespacePDF.CreatePdf\command" Value="&quot;[#PdfcraftExe]&quot; --create-images &quot;%1&quot;" Type="string" />

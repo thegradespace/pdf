@@ -40,6 +40,16 @@ EVERYWHERE = [
 
 # Applied only under packaging/windows and packaging/linux, in this order.
 PACKAGING = [
+    # Components: our own GUIDs, made once. The files they stand for live in our folder, not
+    # upstream's, and Windows counts a component's users by GUID across every installed product,
+    # so sharing upstream's would let one uninstall break the other. Never change them after a release.
+    ("E724C1C6-091F-4E21-A685-80D089FDBE21", "F4B5D845-56D7-480E-886D-74A426AF4D4F"),
+    ("DC028192-C233-4F99-9A77-ED458C60DF26", "039B55AB-DF0E-4ECF-9D2E-8EE6672D90DF"),
+    ("F6948627-32AB-4D78-8865-0FDF417CE442", "AF578F53-505E-46C0-AF10-81699F1A4C7D"),
+    ("439F084F-657D-4AC2-A4CC-F099C518D71F", "20A27B47-4E45-4902-A516-1AC4FE0683BA"),
+    ("1B783BF3-12DF-4588-AF80-E2CEA8BC1E5A", "9E51A657-16B2-43DB-BBC0-C3AB11673E37"),
+    # The installer test looks for the menu verb by its real name.
+    ("'Gradespace PDF\\.CreatePdf'", "'GradespacePDF\\.CreatePdf'"),
     (OLD_UPGRADE, NEW_UPGRADE),
     ("Learning Machines LLC", "Gradespace Ltd"),
     ("https://getartcraft.com/apps/pdfcraft", SOURCE),
