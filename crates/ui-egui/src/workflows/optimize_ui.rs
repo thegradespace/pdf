@@ -810,7 +810,8 @@ mod tests {
     #[test]
     fn audit_rejects_other_documents_and_old_generations() {
         let jobs = Arc::new(craft::host::ManualJobs::new());
-        let host = craft::host::Host::builder(craft::host::AppInfo { id: "pdfcraft", name: "Gradespace PDF", version: "0" }).jobs(jobs.clone()).build();
+        let host =
+            craft::host::Host::builder(craft::host::AppInfo { id: "pdfcraft", name: "Gradespace PDF", version: "0" }).jobs(jobs.clone()).build();
         let mut app = PdfCraftApp::for_unit_tests_on(Arc::new(host));
         let ctx = egui::Context::default();
         app.open_bytes(&ctx, "first.txt", None, b"first".to_vec()).unwrap();
