@@ -202,32 +202,18 @@ fn portable() -> bool {
 /// folder is left alone when the new one already exists or the move fails. A portable copy leaves
 /// the per-user folders alone.
 ///
-/// Gradespace PDF: then copy (never move) the folders of the program this one is based on, once,
+/// Gradespace PDF: first copy (never move) the folders of the program this one is based on, once,
 /// so someone who used it keeps their preferences, recent files, digital IDs and unsaved work, and
-/// a copy of that program still installed keeps its own.
+/// a copy of that program still installed keeps its own. That comes before the PrintCraft move,
+/// so when both exist the newer PdfCraft data is the one kept. A copy that fails part-way is
+/// removed, so the next start tries again.
 fn migrate_legacy_folders() {
     if is_nightly() || portable() {
         return;
     }
-    let mut moves = vec![(eframe::storage_dir("PrintCraft"), eframe::storage_dir(PRODUCT_FOLDER))];
-    // Recovery lives in the settings folder except on Windows, where it is under %LOCALAPPDATA%.
     let local = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(std::path::PathBuf::from);
-    if cfg!(windows) {
-        moves.push((local.as_ref().map(|d| d.join("PrintCraft")), local.as_ref().map(|d| d.join(PRODUCT_FOLDER))));
-    }
-    for (old, new) in moves {
-        let (Some(old), Some(new)) = (old, new) else { continue };
-        if !old.is_dir() || new.exists() {
-            continue;
-        }
-        if let Some(parent) = new.parent() {
-            let _ = std::fs::create_dir_all(parent);
-        }
-        match std::fs::rename(&old, &new) {
-            Ok(()) => log::info!("moved {} to {}", old.display(), new.display()),
-            Err(e) => log::warn!("moving {} to {}: {e}", old.display(), new.display()),
-        }
-    }
+    // Gradespace PDF: the newer program's folders first, so when both former names have data,
+    // the PdfCraft data wins and the older PrintCraft folder is then left alone.
     // The settings store's folder (`~/.config`, `Application Support`, `%APPDATA%`), then eframe's.
     let config = craft::settings::paths::Probe::default().platform_config_dir;
     let mut copies = vec![
@@ -244,7 +230,31 @@ fn migrate_legacy_folders() {
         }
         match copy_folder(&old, &new) {
             Ok(()) => log::info!("copied {} to {}", old.display(), new.display()),
-            Err(e) => log::warn!("copying {} to {}: {e}", old.display(), new.display()),
+            Err(e) => {
+                log::warn!("copying {} to {}: {e}", old.display(), new.display());
+                // A half-made copy would count as done and block the next try: take it away. It
+                // is the folder this run made, since `new` did not exist before.
+                let _ = std::fs::remove_dir_all(&new);
+            }
+        }
+    }
+
+    let mut moves = vec![(eframe::storage_dir("PrintCraft"), eframe::storage_dir(PRODUCT_FOLDER))];
+    // Recovery lives in the settings folder except on Windows, where it is under %LOCALAPPDATA%.
+    if cfg!(windows) {
+        moves.push((local.as_ref().map(|d| d.join("PrintCraft")), local.as_ref().map(|d| d.join(PRODUCT_FOLDER))));
+    }
+    for (old, new) in moves {
+        let (Some(old), Some(new)) = (old, new) else { continue };
+        if !old.is_dir() || new.exists() {
+            continue;
+        }
+        if let Some(parent) = new.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        match std::fs::rename(&old, &new) {
+            Ok(()) => log::info!("moved {} to {}", old.display(), new.display()),
+            Err(e) => log::warn!("moving {} to {}: {e}", old.display(), new.display()),
         }
     }
 }
