@@ -2,7 +2,7 @@ use super::{DocInfo, Edit, MAX_OUTLINES, PageGeometry, PageSession, PageXform, P
 use crate::canvas::page_parts::{Owner, PageLayer, PagePart, PagePress};
 use craft::behavior::geometry::{BoxAllow, BoxPart, BoxRules, BoxState, CropBox, CropGuide, ScaleRule, TransformMode};
 use craft::behavior::kurbo::{BezPath, Point, Rect as DocRect, Vec2};
-use craft::behavior::{CanvasView, CursorIcon, EditEvent, HitShape, IconId, PointerButton};
+use craft::behavior::{CanvasView, CursorIcon, EditEvent, HitShape, PointerButton};
 use craft::draw::ui::transform::{RotateZone, TransformBox};
 use craft::imaging::ui::transform_preview::{PreviewMap, PreviewPixels, PreviewTextures, TransformPreview};
 use craft::pages::ui::{PageBody, PageRevision, PlacedPage};
@@ -745,12 +745,12 @@ pub(crate) fn picture_menu(ui: &mut egui::Ui, session: &mut PageSession, menu: &
         Ccw,
         Cw,
     }
-    let mut picks = vec![(Pick::Note, IconId::new("note"), tl!("Add a sticky note here"))];
+    let mut picks = vec![(Pick::Note, crate::icons::id("note"), tl!("Add a sticky note here"))];
     if raster {
-        picks.push((Pick::Crop, IconId::new("crop"), tl!("Crop")));
+        picks.push((Pick::Crop, crate::icons::id("crop"), tl!("Crop")));
     }
-    picks.push((Pick::Ccw, IconId::new("rotate_ccw"), tl!("Rotate Counterclockwise")));
-    picks.push((Pick::Cw, IconId::new("rotate_cw"), tl!("Rotate Clockwise")));
+    picks.push((Pick::Ccw, crate::icons::id("rotate_ccw"), tl!("Rotate Counterclockwise")));
+    picks.push((Pick::Cw, crate::icons::id("rotate_cw"), tl!("Rotate Clockwise")));
     let icons: Vec<MenuIcon<'_>> = picks.iter().map(|(_, icon, label)| MenuIcon::new(icon.clone(), *label)).collect();
     if let Some(picked) = MenuIconRow::new(tl!("Picture"), &icons).show(ui).picked.and_then(|i| picks.get(i)) {
         match picked.0 {

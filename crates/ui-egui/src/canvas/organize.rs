@@ -1,5 +1,5 @@
 use super::{DocView, Edit, Pos2, ViewAction};
-use craft::behavior::{GesturePhase, IconId, MiddleButton, Selection};
+use craft::behavior::{GesturePhase, MiddleButton, Selection};
 use craft::keymap::CommandRef;
 use craft::pages::ui::thumbnails::{ORGANIZE_ZOOM, PageThumbnails, ThumbnailArrangement, ThumbnailEvent};
 use craft::theme::Variant;
@@ -168,12 +168,12 @@ pub(super) fn organize_grid(view: &mut DocView, doc: &pdfcraft_engine::Document,
             // PLAN: assumed `Props::tooltip(impl Into<Tooltip>)` and `TooltipSpec -> Tooltip`.
             let hint = craft::ui::contract::TooltipSpec::new(tl!("Save these pages as one PDF")).disabled_text(tl!("No changes to save"));
             save |= Button::new(tl!("Save pages")).variant(Variant::PRIMARY).enabled(dirty).tooltip(hint).show(ui).clicked();
-            close |= Button::new(tl!("Close")).variant(Variant::GHOST).icon(IconId::new("close")).show(ui).clicked();
+            close |= Button::new(tl!("Close")).variant(Variant::GHOST).icon(crate::icons::id("close")).show(ui).clicked();
         })
         .show(cx.ui, |ui, _| {
             Text::new(label.clone()).show(ui);
-            earlier = IconButton::new(IconId::new("chevron_left")).label(tl!("Move earlier")).enabled(editable && first > 0).show(ui).clicked();
-            later = IconButton::new(IconId::new("chevron_right")).label(tl!("Move later")).enabled(editable && last + 1 < n).show(ui).clicked();
+            earlier = IconButton::new(crate::icons::id("chevron_left")).label(tl!("Move earlier")).enabled(editable && first > 0).show(ui).clicked();
+            later = IconButton::new(crate::icons::id("chevron_right")).label(tl!("Move later")).enabled(editable && last + 1 < n).show(ui).clicked();
         });
     if earlier {
         view.session.pending_edit = Some(Edit::MovePages { pages: targets.clone(), to: first - 1 });
@@ -190,9 +190,9 @@ pub(super) fn organize_grid(view: &mut DocView, doc: &pdfcraft_engine::Document,
 
     let pages = super::pictures::DocPages::new(cx.session, view.id);
     let actions = [
-        (IconId::new("rotate_ccw"), CommandRef::new("page.rotate_ccw")),
-        (IconId::new("rotate_cw"), CommandRef::new("page.rotate")),
-        (IconId::new("trash-2"), CommandRef::new("page.delete")),
+        (crate::icons::id("rotate_ccw"), CommandRef::new("page.rotate_ccw")),
+        (crate::icons::id("rotate_cw"), CommandRef::new("page.rotate")),
+        (crate::icons::id("trash-2"), CommandRef::new("page.delete")),
     ];
     // Each action names the page it acts on, so a screen reader can tell one tile's buttons from the next.
     let action_label = |action: usize, page: usize| {

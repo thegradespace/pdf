@@ -283,7 +283,7 @@ fn options_bar(app: &mut PdfCraftApp, ui: &mut Ui, n: &mut Intents) {
             .show(ui);
         if Button::new(tl!("Next uncertain"))
             .variant(Variant::GHOST)
-            .icon(craft::behavior::IconId::new("chevron_right"))
+            .icon(crate::icons::id("chevron_right"))
             .tooltip(tl!("F8: next word to review; Shift+F8 goes back"))
             .enabled(review)
             .show(ui)
@@ -293,7 +293,7 @@ fn options_bar(app: &mut PdfCraftApp, ui: &mut Ui, n: &mut Intents) {
         }
         if Button::new(tl!("Previous uncertain"))
             .variant(Variant::GHOST)
-            .icon(craft::behavior::IconId::new("chevron_left"))
+            .icon(crate::icons::id("chevron_left"))
             .tooltip(tl!("Shift+F8: the previous word to review"))
             .enabled(review)
             .show(ui)
@@ -301,7 +301,7 @@ fn options_bar(app: &mut PdfCraftApp, ui: &mut Ui, n: &mut Intents) {
         {
             n.prev_uncertain = true;
         }
-        if Button::new(tl!("Exit")).variant(Variant::GHOST).icon(craft::behavior::IconId::new("close")).show(ui).clicked() {
+        if Button::new(tl!("Exit")).variant(Variant::GHOST).icon(crate::icons::id("close")).show(ui).clicked() {
             n.exit = true;
         }
     };

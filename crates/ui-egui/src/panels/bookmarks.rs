@@ -1,6 +1,5 @@
 use super::right::PanelResult;
 use super::{Nav, PdfCraftApp};
-use craft::behavior::IconId;
 use craft::behavior::{DisplayOrder, GesturePhase, ItemSource, Mixed, Selection};
 use craft::keymap::CommandRef;
 use craft::ui::buttons::IconButton;
@@ -80,7 +79,7 @@ pub(super) fn options_menu(_app: &PdfCraftApp) -> Vec<PanelRow> {
 pub(super) fn header(app: &PdfCraftApp, ui: &mut egui::Ui) {
     let editable = app.active_ids().and_then(|(_, id)| app.session.get(id)).is_some_and(|d| d.allows_assembly() && d.read_only_reason.is_none());
     if editable {
-        IconButton::command(IconSpec::svg(IconId::new("bookmark-plus")), CommandRef::new("bookmark.add")).show(ui);
+        IconButton::command(IconSpec::svg(crate::icons::id("bookmark-plus")), CommandRef::new("bookmark.add")).show(ui);
     }
 }
 
@@ -227,7 +226,7 @@ pub(super) fn body(app: &mut PdfCraftApp, ui: &mut egui::Ui) -> PanelResult {
         // Centred in the panel with a glyph above, as the old panel showed an empty list.
         ui.add_space(40.0);
         ui.vertical_centered(|ui| {
-            craft::ui::display::Icon::new(IconSpec::svg(IconId::new("bookmark-plus"))).show(ui);
+            craft::ui::display::Icon::new(IconSpec::svg(crate::icons::id("bookmark-plus"))).show(ui);
             ui.add_space(8.0);
             craft::ui::display::Text::new(tl!("This document has no bookmarks.").to_string()).show(ui);
         });

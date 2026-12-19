@@ -9,7 +9,7 @@
 // `content_controls`, `forms_ui::paint_page`, ..) are shown by w8's page body before `PageOverlays`, because each is
 // its own component and their signatures are their owners'.
 
-use craft::behavior::{CursorIcon, HitShape, IconId, Input, PointerButton, PressPhase, Sense};
+use craft::behavior::{CursorIcon, HitShape, Input, PointerButton, PressPhase, Sense};
 use craft::pages::ui::PlacedPage;
 use craft::theme::variant::Tone;
 use craft::ui::contract::{Access, Animate as _, Common, Component, Cx, MeasureCx, NoValue, Outcome, PaintUi, Props, Role, Show as _};
@@ -814,7 +814,7 @@ impl Component for PageDraft<'_> {
 fn paint_sign_tab(draw: &Draw<'_>, tab: &SignTab, style: &PageOverlaysStyle) {
     let radius = CornerRadius::same(tab.radius.round().clamp(0.0, 255.0) as u8);
     draw.fill(&PaintShape::Rect(tab.rect, radius), style.tab_fill);
-    draw.icon(tab.icon, &IconSpec::svg(IconId::new("signature")).color(style.tab_ink));
+    draw.icon(tab.icon, &IconSpec::svg(crate::icons::id("signature")).color(style.tab_ink));
     if let Some(at) = tab.label {
         let run = TextRun::new(tl!("Sign").to_string()).role(TypeRole::Caption).color(style.tab_ink);
         draw.text(Rect::from_min_max(pos2(at.x, tab.rect.top()), tab.rect.right_bottom()), &run);

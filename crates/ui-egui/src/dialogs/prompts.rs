@@ -1,4 +1,3 @@
-use craft::behavior::IconId;
 use craft::theme::variant::Tone;
 use craft::ui::dialog::{DialogId, DialogResult, PromptAnswer, PromptChoice, StandardPrompt};
 use pdfcraft_engine::DocId;
@@ -54,7 +53,7 @@ impl PdfCraftApp {
             "This document asks to open in Full Screen mode: the page fills the screen and nothing else shows. Press Esc at any time to leave it."
         ))
         .title(tl!("Open in Full Screen mode?"))
-        .icon(IconId::new("maximize"))
+        .icon(crate::icons::id("maximize"))
         .button(PromptChoice::Proceed, tl!("Full Screen"))
         .button(PromptChoice::Cancel, tl!("Not now"))
         .default_choice(PromptChoice::Cancel)
@@ -92,7 +91,7 @@ impl PdfCraftApp {
         };
         let mut prompt = StandardPrompt::custom(crate::i18n::fmt(template, &[("who", tl!(pending.origin.noun()))]))
             .title(title)
-            .icon(IconId::new("open"))
+            .icon(crate::icons::id("open"))
             .button(PromptChoice::Proceed, open)
             .button(PromptChoice::Cancel, tl!("Cancel"))
             .default_choice(PromptChoice::Cancel)

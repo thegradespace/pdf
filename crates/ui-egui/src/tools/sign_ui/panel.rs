@@ -49,15 +49,15 @@ pub(crate) fn banner(sigs: &[SignatureInfo]) -> Option<(&'static str, Tone, &'st
 /// the two can't drift apart.
 pub(crate) fn status_tone(status: SignatureStatus) -> (IconId, Tone) {
     match status {
-        SignatureStatus::Valid => (IconId::new("circle-check"), Tone::Good),
-        SignatureStatus::Unknown => (IconId::new("triangle-alert"), Tone::Warn),
-        SignatureStatus::Invalid => (IconId::new("circle-x"), Tone::Bad),
+        SignatureStatus::Valid => (crate::icons::id("circle-check"), Tone::Good),
+        SignatureStatus::Unknown => (crate::icons::id("triangle-alert"), Tone::Warn),
+        SignatureStatus::Invalid => (crate::icons::id("circle-x"), Tone::Bad),
     }
 }
 
 /// The look of a signature's head row: its verdict, or the pen of a field nobody has signed.
 fn head_look(s: &SignatureInfo) -> (IconId, Tone) {
-    if s.signed { status_tone(s.status) } else { (IconId::new("pen-line"), Tone::Neutral) }
+    if s.signed { status_tone(s.status) } else { (crate::icons::id("pen-line"), Tone::Neutral) }
 }
 
 /// What the Signatures panel asks the app to do.

@@ -86,7 +86,7 @@ pub(crate) fn catalog(mac: bool) -> Result<AppCatalog, CommandDefError> {
     for spec in engine::COMMANDS.iter().filter(|s| !FRAMEWORK_EDIT.contains(&s.id)) {
         let mut def = CommandDef::new(CommandRef::new(spec.id), spec.label, Scope::app());
         if !spec.icon.is_empty() {
-            def = def.with_icon(spec.icon);
+            def = def.with_icon(crate::icons::name(spec.icon));
         }
         let mut chords: Vec<Chord> = spec.shortcut_for(mac).and_then(menus::chord).into_iter().collect();
         chords.extend(second_chords(spec.id));
@@ -96,7 +96,7 @@ pub(crate) fn catalog(mac: bool) -> Result<AppCatalog, CommandDefError> {
         push(CommandDef::new(CommandRef::new(*id), *label, Scope::app()), shortcut.and_then(menus::chord).into_iter().collect());
     }
     for (id, label, icon) in CATALOG_ONLY {
-        let mut def = CommandDef::new(CommandRef::new(*id), *label, Scope::app()).with_icon(*icon);
+        let mut def = CommandDef::new(CommandRef::new(*id), *label, Scope::app()).with_icon(crate::icons::name(icon));
         if *id == DOCUMENT {
             // Window ▸ switching tabs stays available under the full-screen prompt (gated still blocks it under other modals).
             def = def.with_modal(ModalRule::Always);

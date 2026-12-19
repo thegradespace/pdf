@@ -2,7 +2,7 @@
 //! Open and Delete on each row and the row's menu.
 // PLAN: assumed `super::right::PanelResult` and a `BodyCx` passed to `show` (pdf-chrome-w13 calls `show(app, ui)` today).
 
-use craft::behavior::{DisplayOrder, IconId, ItemSource};
+use craft::behavior::{DisplayOrder, ItemSource};
 use craft::ui::buttons::Button;
 use craft::ui::contract::{BodyCx, CollectionEvent, Entry, SelectMode, Show as _, ShowCollection as _};
 use craft::ui::list::{List, ListRow, RowEvent, TrailingFace, TrailingPart};
@@ -81,16 +81,17 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui, cx: &mut BodyCx<'_>
         &Attached(info.attachments.len()),
         &mut |key, _| {
             let Some(a) = info.attachments.get(*key) else { return ListRow::new("") };
-            let mut row = ListRow::new(a.name.clone()).icon(IconSpec::svg(IconId::new("paperclip"))).detail(detail(a)).trailing_part(
+            let mut row = ListRow::new(a.name.clone()).icon(IconSpec::svg(crate::icons::id("paperclip"))).detail(detail(a)).trailing_part(
                 SAVE,
-                TrailingFace::Icon(IconSpec::svg(IconId::new("file-down"))),
+                TrailingFace::Icon(IconSpec::svg(crate::icons::id("file-down"))),
                 tl!("Save attachment…").to_string(),
             );
             if is_pdf(a) {
-                row = row.trailing_part(OPEN, TrailingFace::Icon(IconSpec::svg(IconId::new("file-input"))), tl!("Open in a new tab").to_string());
+                row =
+                    row.trailing_part(OPEN, TrailingFace::Icon(IconSpec::svg(crate::icons::id("file-input"))), tl!("Open in a new tab").to_string());
             }
             if deletable(a).is_some() {
-                row = row.trailing_part(DELETE, TrailingFace::Icon(IconSpec::svg(IconId::new("trash-2"))), tl!("Delete attachment").to_string());
+                row = row.trailing_part(DELETE, TrailingFace::Icon(IconSpec::svg(crate::icons::id("trash-2"))), tl!("Delete attachment").to_string());
             }
             row
         },

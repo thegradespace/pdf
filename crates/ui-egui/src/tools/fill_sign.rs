@@ -5,7 +5,7 @@
 
 use base64::Engine as _;
 use craft::behavior::selection::Selection;
-use craft::behavior::{CancelReason, Cursor, CursorIcon, IconId, PressState, keyed};
+use craft::behavior::{CancelReason, Cursor, CursorIcon, PressState, keyed};
 use craft::keymap::CommandRef;
 use craft::review::ui::signature::{SignatureSettings, paint_signature};
 use craft::review::{SavedSignature, SignatureImage as SavedImage};
@@ -568,7 +568,7 @@ pub(crate) fn signature_entries(ui: &mut egui::Ui, app: &mut crate::PdfCraftApp)
     let mut shown = Vec::new();
     for (saved, what, use_id, change_id, remove_id, tool) in slots {
         let Some(saved) = saved else {
-            if craft::ui::buttons::Button::new(label("Add {what}", what)).icon(IconId::new("plus")).show(ui).clicked() {
+            if craft::ui::buttons::Button::new(label("Add {what}", what)).icon(crate::icons::id("plus")).show(ui).clicked() {
                 command = Some(use_id);
             }
             continue;
@@ -598,8 +598,8 @@ pub(crate) fn signature_entries(ui: &mut egui::Ui, app: &mut crate::PdfCraftApp)
                 .thumb(ThumbAspect::new(3, 1), move |cx, rect| {
                     cx.with_draw(|draw| paint_signature(cx.painter.ctx(), draw, rect, saved, DataColor::new(cx.ink())));
                 })
-                .action_named(IconId::new("pencil"), CommandRef::new(slot.change_id), ctx_less_label("Change {what}", slot.what))
-                .action_named(IconId::new("close"), CommandRef::new(slot.remove_id), ctx_less_label("Remove saved {what}", slot.what))
+                .action_named(crate::icons::id("pencil"), CommandRef::new(slot.change_id), ctx_less_label("Change {what}", slot.what))
+                .action_named(crate::icons::id("close"), CommandRef::new(slot.remove_id), ctx_less_label("Remove saved {what}", slot.what))
         });
     for event in out.response.events {
         command = match event {

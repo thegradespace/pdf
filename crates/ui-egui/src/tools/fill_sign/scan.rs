@@ -288,12 +288,12 @@ impl ScanTabState {
         .show(ui);
         let (mut choose, mut turn) = (false, None);
         Row::new().show(ui, |ui, _| {
-            choose = clicked(&Button::new(tl!("Choose photo…")).icon(craft::behavior::IconId::new("camera")).show(ui));
+            choose = clicked(&Button::new(tl!("Choose photo…")).icon(crate::icons::id("camera")).show(ui));
             if self.scan.is_some() {
-                if clicked(&IconButton::new(craft::behavior::IconId::new("rotate_ccw")).label(tl!("Rotate counterclockwise")).show(ui)) {
+                if clicked(&IconButton::new(crate::icons::id("rotate_ccw")).label(tl!("Rotate counterclockwise")).show(ui)) {
                     turn = Some(Turn::CounterClockwise);
                 }
-                if clicked(&IconButton::new(craft::behavior::IconId::new("rotate_cw")).label(tl!("Rotate clockwise")).show(ui)) {
+                if clicked(&IconButton::new(crate::icons::id("rotate_cw")).label(tl!("Rotate clockwise")).show(ui)) {
                     turn = Some(Turn::Clockwise);
                 }
             }

@@ -1,4 +1,4 @@
-use craft::behavior::{IconId, Selection};
+use craft::behavior::Selection;
 use craft::ui::buttons::IconButton;
 use craft::ui::contract::{
     Bind, Entry, Outcome as _, Props as _, Scroll, SelectMode, Show as _, ShowCollection as _, ShowContainer as _, Trigger, clicked,
@@ -51,7 +51,7 @@ pub(super) fn edit_panel(app: &mut PdfCraftApp, ui: &mut egui::Ui, g: &'static T
             Row::new().show(ui, |ui, _| {
                 for i in EDIT_PAGE_BUTTONS.iter().filter_map(|c| item(c)) {
                     // Enabled as the command itself is: a document that forbids page assembly refuses these.
-                    IconButton::command(IconSpec::svg(IconId::new(i.icon)), i.command).show(ui);
+                    IconButton::command(IconSpec::svg(crate::icons::id(i.icon)), i.command).show(ui);
                 }
             });
             // Organize pages is a workspace of its own: its panel replaces this one, with the grid.
@@ -132,7 +132,7 @@ pub(super) fn actions_menu(app: &PdfCraftApp, ui: &mut egui::Ui, opener: &egui::
 /// One row of the Edit panel: a monochrome icon and the label, as Acrobat draws them. A planned
 /// item is dimmed and says when it ships when hovered; `menu` adds the row's More button.
 fn tool_row(ui: &mut egui::Ui, icon: &'static str, label: &str, availability: Availability, menu: bool) -> egui::Response {
-    let mut row = ListRow::new(label.to_string()).icon(IconSpec::svg(IconId::new(icon)));
+    let mut row = ListRow::new(label.to_string()).icon(IconSpec::svg(crate::icons::id(icon)));
     row = match availability {
         Availability::Ready => row,
         Availability::Planned(m) => row.ink(RowInk::Dimmed).tooltip(format!("{} {m}", tl!("Planned for milestone"))),

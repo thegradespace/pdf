@@ -1,6 +1,5 @@
 //! Help ▸ About: the framework's hosted About dialog over the app's info and the baked credits.
 
-use craft::behavior::IconId;
 use craft::ui::patterns::form_dialogs::{AboutInfo, AboutLink, AboutTab, HostedAbout};
 
 use crate::PdfCraftApp;
@@ -15,9 +14,9 @@ fn info() -> AboutInfo {
             "{}\nRendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)",
             brand::COPYRIGHT
         ));
-    let ours = pdfcraft_engine::links::LINKS.iter().map(|l| AboutLink::new(tl!(l.label).to_string(), l.url).icon(IconId::new(l.icon)));
-    let upstream =
-        AboutLink::new(tl!("Based on: github.com/storytold/pdfcraft").to_string(), pdfcraft_engine::links::UPSTREAM).icon(IconId::new("code-xml"));
+    let ours = pdfcraft_engine::links::LINKS.iter().map(|l| AboutLink::new(tl!(l.label).to_string(), l.url).icon(crate::icons::id(l.icon)));
+    let upstream = AboutLink::new(tl!("Based on: github.com/storytold/pdfcraft").to_string(), pdfcraft_engine::links::UPSTREAM)
+        .icon(crate::icons::id("code-xml"));
     info.links(ours.chain(std::iter::once(upstream)))
 }
 
@@ -44,7 +43,7 @@ mod tests {
         assert_eq!(info.links.len(), pdfcraft_engine::links::LINKS.len() + 1, "our links, then the program this one is based on");
         for (shown, expected) in info.links.iter().zip(pdfcraft_engine::links::LINKS) {
             assert_eq!(shown.url, expected.url);
-            assert_eq!(shown.icon, Some(craft::behavior::IconId::new(expected.icon)));
+            assert_eq!(shown.icon, Some(crate::icons::id(expected.icon)));
         }
         assert_eq!(info.links.last().map(|l| l.url.as_str()), Some(pdfcraft_engine::links::UPSTREAM));
     }

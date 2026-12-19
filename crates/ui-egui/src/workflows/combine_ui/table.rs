@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use craft::behavior::{ColumnKey, ColumnWidth, DisplayOrder, EditEvent, IconId, ItemSource, ReorderKeys};
+use craft::behavior::{ColumnKey, ColumnWidth, DisplayOrder, EditEvent, ItemSource, ReorderKeys};
 use craft::theme::variant::Tone;
 use craft::ui::contract::{
     Bind, CollectionEvent, ColumnEvent, ColumnLayout, ColumnSort, ColumnSpec, Entry, Props as _, ReorderMove, ReorderRule, ShowCollection as _,
@@ -288,7 +288,7 @@ pub(super) fn table(app: &mut PdfCraftApp, ui: &mut egui::Ui) -> Option<RowActio
         CombineKey::Page(..) => None,
     });
     if let Some(id) = locked {
-        let entries = [Entry::new(id, tl!("Unlock…")).icon(IconId::new("lock_open"))];
+        let entries = [Entry::new(id, tl!("Unlock…")).icon(crate::icons::id("lock_open"))];
         if let Some(id) = Menu::context(tl!("File"), &out.response).pick(ui, &entries).picked {
             action = Some(RowAction::Unlock(Some(id)));
         }

@@ -1,8 +1,8 @@
 //! The view rail: the end slot's column of view controls (dock side, page display, rotation, fit, zoom, page
 //! stepping, history and the page box) for the active document.
 
+use craft::behavior::DockSide;
 use craft::behavior::kurbo::Size;
-use craft::behavior::{DockSide, IconId};
 use craft::pages::PageDisplay;
 use craft::theme::TypeRole;
 use craft::ui::buttons::IconButton;
@@ -71,10 +71,10 @@ fn controls(app: &mut PdfCraftApp, ui: &mut Ui) {
     let of = crate::i18n::fmt(crate::i18n::t("Page {p} of {n}"), &[("p", &shown.to_string()), ("n", &page_count.to_string())]);
     Text::new(super::page_position(current, page_count, label)).role(TypeRole::Caption).tooltip(of).show(ui);
 
-    IconButton::command(IconId::new("chevron_left"), "view.previous_view").show(ui);
-    IconButton::command(IconId::new("chevron_right"), "view.next_view").show(ui);
-    IconButton::command(IconId::new("chevron_up"), "view.previous_page").show(ui);
-    IconButton::command(IconId::new("chevron_down"), "view.next_page").show(ui);
+    IconButton::command(crate::icons::id("chevron_left"), "view.previous_view").show(ui);
+    IconButton::command(crate::icons::id("chevron_right"), "view.next_view").show(ui);
+    IconButton::command(crate::icons::id("chevron_up"), "view.previous_page").show(ui);
+    IconButton::command(crate::icons::id("chevron_down"), "view.next_page").show(ui);
 
     // The percent suffix and three digits need the rail's full width, not an icon button's width.
     let zoom_size = egui::vec2(ui.available_width(), field_size.y);
@@ -84,14 +84,14 @@ fn controls(app: &mut PdfCraftApp, ui: &mut Ui) {
         view.apply_canvas_view(edited);
     }
 
-    IconButton::command(IconId::new("zoom_in"), "view.zoom.in").show(ui);
-    IconButton::command(IconId::new("zoom_out"), "view.zoom.out").show(ui);
-    IconButton::command(IconId::new("maximize_2"), "view.fit_toggle").show(ui);
-    IconButton::command(IconId::new("rotate_cw"), "view.rotate.cw").show(ui);
+    IconButton::command(crate::icons::id("zoom_in"), "view.zoom.in").show(ui);
+    IconButton::command(crate::icons::id("zoom_out"), "view.zoom.out").show(ui);
+    IconButton::command(crate::icons::id("maximize_2"), "view.fit_toggle").show(ui);
+    IconButton::command(crate::icons::id("rotate_cw"), "view.rotate.cw").show(ui);
 
     // The rows' marks come from the commands' checked state (the catalog), not from here.
     let display_icon = if view.view.display == PageDisplay::Single { "file-text" } else { "columns-2" };
-    let display = IconButton::new(IconId::new(display_icon)).label("Page display").popup(PopupKind::Menu).show(ui);
+    let display = IconButton::new(crate::icons::id(display_icon)).label("Page display").popup(PopupKind::Menu).show(ui);
     Menu::new("Page display").opened_by(&display.response, Trigger::Press).show(ui, |ui, _| {
         for command in [
             "view.layout.single",
@@ -112,8 +112,8 @@ fn controls(app: &mut PdfCraftApp, ui: &mut Ui) {
     });
 
     if rail_on_right {
-        IconButton::command(IconId::new("panel_left"), "view.rail.left").show(ui);
+        IconButton::command(crate::icons::id("panel_left"), "view.rail.left").show(ui);
     } else {
-        IconButton::command(IconId::new("panel_right"), "view.rail.right").show(ui);
+        IconButton::command(crate::icons::id("panel_right"), "view.rail.right").show(ui);
     }
 }

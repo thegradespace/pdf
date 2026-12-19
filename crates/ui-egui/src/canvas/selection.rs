@@ -1,7 +1,7 @@
 use super::{Arc, DocInfo, DocView, Edit, PageGeometry, PageSession, PageText, Pos2, Range, Rect, comments};
 use crate::QuickTool;
+use craft::behavior::Selection;
 use craft::behavior::kurbo::{self, Point};
-use craft::behavior::{IconId, Selection};
 use craft::pages::ui::{PageBody, PageTextSource, PageTexts, TextSelection, TextSpan as FwSpan};
 use craft::ui::buttons::IconButton;
 use craft::ui::canvas_controls::TaskBar;
@@ -552,11 +552,11 @@ pub(super) fn selection_bar(
         ] {
             let one_page_only = matches!(action, SelectionAction::Note | SelectionAction::Replace);
             let enabled = can_comment && !(across_pages && one_page_only);
-            if IconButton::new(IconId::new(icon)).label(label).enabled(enabled).show(ui).clicked() {
+            if IconButton::new(crate::icons::id(icon)).label(label).enabled(enabled).show(ui).clicked() {
                 chosen = Some(action);
             }
         }
-        if IconButton::new(IconId::new("copy")).label(tl!("Copy")).enabled(can_copy).show(ui).clicked() {
+        if IconButton::new(crate::icons::id("copy")).label(tl!("Copy")).enabled(can_copy).show(ui).clicked() {
             chosen = Some(SelectionAction::Copy);
         }
     });

@@ -129,7 +129,7 @@ fn build_strip_entries(app: &mut PdfCraftApp, ui: &egui::Ui, place: Place) -> (V
                     modified: false,
                     closable: false,
                     tooltip: Some(tip),
-                    icon: Some(IconId::new(if g.collapsed { "chevron-right" } else { "chevron-down" })),
+                    icon: Some(crate::icons::id(if g.collapsed { "chevron-right" } else { "chevron-down" })),
                 });
             }
             if app.group(gid).is_some_and(|g| g.collapsed) {
@@ -150,7 +150,7 @@ fn build_strip_entries(app: &mut PdfCraftApp, ui: &egui::Ui, place: Place) -> (V
             modified: doc.dirty,
             closable: !view.pinned,
             tooltip,
-            icon: view.pinned.then(|| IconId::new("pin")),
+            icon: view.pinned.then(|| crate::icons::id("pin")),
         });
     }
 
@@ -219,7 +219,7 @@ fn show_strip_row<'a>(
         };
         let builder = egui::UiBuilder::new().max_rect(room).layout(layout);
         let shown_open = ui.scope_builder(builder, |ui| {
-            Button::command("file.open").variant(craft::theme::Variant::GHOST).icon(IconId::new("plus")).show(ui).response.rect
+            Button::command("file.open").variant(craft::theme::Variant::GHOST).icon(crate::icons::id("plus")).show(ui).response.rect
         });
         let drawn = shown_open.response.rect.width();
         let open = shown_open.inner;

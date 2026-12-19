@@ -2,7 +2,7 @@
 //! (replaced blue, inserted green, deleted red), shades them on the newer document's pages, and
 //! offers a report or the differences as comments.
 
-use craft::behavior::{IconId, Selection, keyed};
+use craft::behavior::{Selection, keyed};
 use craft::pages::ui::{Lead, PageRangeField, SyncedViews, SyncedViewsState};
 use craft::pages::{format_pages, parse_pages};
 use craft::theme::variant::Tone;
@@ -144,7 +144,7 @@ fn kind_label(kind: Kind) -> String {
 /// A count of one kind of difference after its coloured badge.
 fn count_row(ui: &mut egui::Ui, colour: Color32, n: usize, kind: &str) {
     let text = crate::i18n::fmt(tl!("{n} {kind}"), &[("n", &n.to_string()), ("kind", kind)]);
-    ListRow::new(text).icon(IconSpec::svg(IconId::new("square"))).hue(DataColor::new(colour), HueTarget::Icon).show(ui);
+    ListRow::new(text).icon(IconSpec::svg(crate::icons::id("square"))).hue(DataColor::new(colour), HueTarget::Icon).show(ui);
 }
 
 /// The Compare panel, a dock body.
@@ -202,7 +202,7 @@ pub(crate) fn panel(ui: &mut egui::Ui, state: &Option<CompareState>, id: DocId) 
                 ListRow::new(change_text(ch))
                     .detail(detail)
                     .hue(DataColor::new(colour(ch.kind)), HueTarget::Icon)
-                    .icon(IconSpec::svg(IconId::new("square")))
+                    .icon(IconSpec::svg(crate::icons::id("square")))
                     .state(item.row.clone())
             },
         );

@@ -10,7 +10,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
-use craft::behavior::{EditEvent, IconId, ReorderKeys, Selection, keyed};
+use craft::behavior::{EditEvent, ReorderKeys, Selection, keyed};
 use craft::ui::contract::{Bind, CollectionEvent, Entry, Props as _, ReorderMove, ReorderRule, ShowCollection as _, SpaceAction};
 use craft::ui::menu::Menu;
 use craft::ui::primitives::textures::{TextureState, ThumbRequest};
@@ -286,7 +286,7 @@ pub(crate) fn grid(app: &mut PdfCraftApp, ui: &mut egui::Ui, checks: &[Result<us
             CombineKey::Page(..) => false,
         };
         if locked {
-            entries.push(Entry::new(TileRow::Unlock, tl!("Unlock…")).icon(IconId::new("lock_open")));
+            entries.push(Entry::new(TileRow::Unlock, tl!("Unlock…")).icon(crate::icons::id("lock_open")));
         }
         match Menu::context(tl!("File"), &shown.response.response).pick(ui, &entries).picked {
             Some(TileRow::Act(act)) => actions.push(act_action(act, key)),

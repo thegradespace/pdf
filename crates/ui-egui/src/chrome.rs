@@ -1,6 +1,5 @@
 //! Window composition: the shell's title bar, mode bar, view rail, dock and page area.
 
-use craft::behavior::IconId;
 use craft::keymap::CommandRef;
 use craft::menu::ThemeChoice;
 use craft::theme::ModeChoice;
@@ -100,18 +99,18 @@ fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     let out = TitleBar::new()
         .trailing(|ui, _| {
             // Gradespace PDF: no community chat button (`brand::COMMUNITY_CHAT`).
-            IconButton::command(IconId::new("circle-help"), "help.shortcuts").show(ui);
-            let theme_button = IconButton::command(IconId::new(theme_icon), ThemeChoice::NextMode.command()).label(theme_label.clone()).show(ui);
+            IconButton::command(crate::icons::id("circle-help"), "help.shortcuts").show(ui);
+            let theme_button = IconButton::command(crate::icons::id(theme_icon), ThemeChoice::NextMode.command()).label(theme_label.clone()).show(ui);
             let opener = theme_button.response().clone();
             Menu::context(tl!("Appearance"), &opener).show(ui, |ui, _| {
                 let appearance = CommandRef::with_params("app.preferences", serde_json::json!({ "tab": "appearance" }));
                 MenuItem::command(appearance).label(tl!("Appearance settings…")).show(ui);
             });
-            IconButton::command(IconId::new("settings"), "app.preferences").show(ui);
+            IconButton::command(crate::icons::id("settings"), "app.preferences").show(ui);
         })
         .show(ui, |ui, _| {
             let home = app.active.is_none() && !app.combine_showing();
-            if IconButton::new(IconId::new(HOME_ICON)).label(tl!("Home")).selected(home).show(ui).clicked() {
+            if IconButton::new(crate::icons::id(HOME_ICON)).label(tl!("Home")).selected(home).show(ui).clicked() {
                 app.active = None;
                 app.combine_tab.focused = false;
             }

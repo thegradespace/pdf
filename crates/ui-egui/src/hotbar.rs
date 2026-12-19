@@ -1,5 +1,5 @@
 //! The toolbar: a tool rail in the dock, with a searchable drawer that edits which commands sit on it.
-use craft::behavior::{DockSide, IconId};
+use craft::behavior::DockSide;
 use craft::keymap::CommandRef;
 use craft::theme::Srgba;
 use craft::ui::buttons::IconButton;
@@ -219,7 +219,7 @@ pub(crate) fn measure_rail(app: &mut PdfCraftApp, ui: &egui::Ui, width: f32) -> 
     let current = current_tool(app);
     let mut rail = ToolRail::new(tl!("Toolbar").to_string(), &model.0, &current, &model.1)
         .edit_toolbar(tl!("Edit toolbar").to_string())
-        .edit_icon(IconId::new("settings"));
+        .edit_icon(crate::icons::id("settings"));
     if app.hotbar.drawer_open {
         rail = rail.editing();
     }
@@ -262,7 +262,7 @@ fn show_rail_over(app: &mut PdfCraftApp, ui: &mut egui::Ui, toolbar: &Tracked<Ve
     let editing = app.hotbar.drawer_open;
     let mut rail = ToolRail::new(tl!("Toolbar").to_string(), toolbar, &current, last_used)
         .edit_toolbar(tl!("Edit toolbar").to_string())
-        .edit_icon(IconId::new("settings"));
+        .edit_icon(crate::icons::id("settings"));
     if editing {
         rail = rail.editing();
     }
@@ -376,7 +376,7 @@ fn fill_text_controls(ui: &mut egui::Ui, app: &mut PdfCraftApp) {
     comments::popover_from(
         ui,
         tl!("Font size"),
-        |ui| IconButton::new(IconId::new("a-large-small")).label(tl!("Font size")).show(ui).response,
+        |ui| IconButton::new(crate::icons::id("a-large-small")).label(tl!("Font size")).show(ui).response,
         |ui| {
             let field = SliderField::new(tl!("Font size"), Bind::bound(&mut size), min..=max)
                 .scale(SliderScale::Log)
@@ -401,7 +401,7 @@ fn fill_text_controls(ui: &mut egui::Ui, app: &mut PdfCraftApp) {
     comments::popover_from(
         ui,
         tl!("Border"),
-        |ui| IconButton::new(IconId::new("square")).label(tl!("Border")).show(ui).response,
+        |ui| IconButton::new(crate::icons::id("square")).label(tl!("Border")).show(ui).response,
         |ui| {
             fill_text_border_controls(ui, app, picked);
             false

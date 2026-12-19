@@ -7,7 +7,6 @@
 use std::collections::HashMap;
 use std::time::UNIX_EPOCH;
 
-use craft::behavior::IconId;
 use craft::review::ui::comments::{CommentEdit, CommentsHeader, CommentsPanel, comments_filter_menu, comments_more_menu};
 use craft::review::{CommentAnchor, CommentThread, PageOrder, ReviewStatus, ReviewerStatus, ThreadId};
 use craft::ui::buttons::IconButton;
@@ -426,7 +425,7 @@ pub(crate) fn header(
     enabled: impl Fn(&str) -> bool,
 ) -> Option<&'static str> {
     let (list, _) = threads(doc, prefs);
-    let more = IconButton::new(IconSpec::svg(IconId::new("more"))).label(tl!("More options").to_string()).show(ui);
+    let more = IconButton::new(IconSpec::svg(crate::icons::id("more"))).label(tl!("More options").to_string()).show(ui);
     let hide_all = if doc.comments_hidden() { tl!("Show all comments") } else { tl!("Hide all comments") };
     let rows = [
         Entry::new("comment.hide_all", hide_all.to_string()).enabled(enabled("comment.hide_all")),
@@ -438,7 +437,7 @@ pub(crate) fn header(
         Entry::new("comment.flatten", tl!("Flatten comments").to_string()).enabled(enabled("comment.flatten")),
     ];
     let command = comments_more_menu(ui, &more, &list, &mut view.session.comments.panel, &rows);
-    let filter = IconButton::new(IconSpec::svg(IconId::new("funnel")))
+    let filter = IconButton::new(IconSpec::svg(crate::icons::id("funnel")))
         .label(tl!("Filter comments").to_string())
         .selected(view.session.comments.panel.filter.is_active())
         .show(ui);

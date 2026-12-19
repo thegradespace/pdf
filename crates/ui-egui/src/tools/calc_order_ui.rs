@@ -16,7 +16,7 @@ use std::sync::Arc;
 use craft::behavior::item_source::keyed;
 use craft::behavior::kurbo::{CubicBez, ParamCurve as _, Point};
 use craft::behavior::selection::Selection;
-use craft::behavior::{EditEvent, IconId, Input, Metrics, ReorderKeys, SelectionChange};
+use craft::behavior::{EditEvent, Input, Metrics, ReorderKeys, SelectionChange};
 use craft::theme::variant::Tone as Status;
 use craft::ui::buttons::IconButton;
 use craft::ui::choice::Checkbox;
@@ -573,10 +573,18 @@ fn order_row<'a>(k: usize, count: usize, f: &CalculatedField, row: &Row, editabl
         // Each arrow names the field it moves.
         let named = |tip: &str| format!("{}: {}", tl!(tip), f.name);
         if k > 0 {
-            r = r.trailing_part_revealed(UP, TrailingFace::Icon(IconSpec::svg(IconId::new("chevron_up"))), named("Earlier in calculation order"));
+            r = r.trailing_part_revealed(
+                UP,
+                TrailingFace::Icon(IconSpec::svg(crate::icons::id("chevron_up"))),
+                named("Earlier in calculation order"),
+            );
         }
         if k + 1 < count {
-            r = r.trailing_part_revealed(DOWN, TrailingFace::Icon(IconSpec::svg(IconId::new("chevron_down"))), named("Later in calculation order"));
+            r = r.trailing_part_revealed(
+                DOWN,
+                TrailingFace::Icon(IconSpec::svg(crate::icons::id("chevron_down"))),
+                named("Later in calculation order"),
+            );
         }
     }
     r
@@ -585,7 +593,7 @@ fn order_row<'a>(k: usize, count: usize, f: &CalculatedField, row: &Row, editabl
 /// The panel's title row: Back to Prepare a form. Returns the command to run when it was pressed.
 pub(crate) fn header(ui: &mut egui::Ui) -> Option<&'static str> {
     // A command-bound button fires its command itself; the return also lets the caller run it.
-    let button = IconButton::command(IconSpec::svg(IconId::new("chevron_left")), BACK).show(ui);
+    let button = IconButton::command(IconSpec::svg(crate::icons::id("chevron_left")), BACK).show(ui);
     button.response().clicked().then_some(BACK)
 }
 
@@ -983,7 +991,7 @@ impl Component for CalcOrderOverlay<'_> {
                 draw.fill(&PaintShape::Rect(pill, CornerRadius::same(15)), style.pill);
                 draw.stroke(&PaintShape::Rect(pill, CornerRadius::same(15)), StrokeWidth::Thin, style.step);
                 let icon = Rect::from_center_size(pill.left_center() + vec2(18.0, 0.0), vec2(14.0, 14.0));
-                draw.icon(icon, &IconSpec::svg(IconId::new("move-right")).color(style.ok));
+                draw.icon(icon, &IconSpec::svg(crate::icons::id("move-right")).color(style.ok));
                 let room = Rect::from_min_max(pill.left_center() - vec2(-32.0, 15.0), pill.right_center() + vec2(-14.0, 15.0));
                 draw.text(room, &TextRun::new(text).color(style.text).elide());
             }

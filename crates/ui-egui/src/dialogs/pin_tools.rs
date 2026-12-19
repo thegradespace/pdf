@@ -2,7 +2,7 @@
 
 use std::cell::Cell;
 
-use craft::behavior::{DisplayOrder, IconId, ItemSource};
+use craft::behavior::{DisplayOrder, ItemSource};
 use craft::ui::buttons::ToggleButton;
 use craft::ui::contract::{Bind, Props as _, SelectMode, Show as _, ShowCollection as _, ShowContainer as _, Sizing};
 use craft::ui::dialog::{Dialog, DialogId, DialogResult, DialogStack, StackDialog, dialog_id};
@@ -115,7 +115,7 @@ impl StackDialog for PinTools {
                         let at = *key;
                         let pressed = &pressed;
                         ListRow::new(row.label.clone())
-                            .icon(IconSpec::svg(IconId::new(row.icon)))
+                            .icon(IconSpec::svg(crate::icons::id(row.icon)))
                             .hue(DataColor::new(Color32::from_rgb(r, g, b)), HueTarget::Icon)
                             .detail(row.detail.clone())
                             .trailing_field(ToggleButton::new(button, Bind::given(on)), move |out| {

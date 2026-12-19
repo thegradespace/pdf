@@ -8,7 +8,7 @@
 //! The page actions queue on the view (`pending_edit`, `pending_action`) exactly as the grid's
 //! toolbar did, so they run, refuse and undo the same way.
 
-use craft::behavior::{IconId, Selection};
+use craft::behavior::Selection;
 use craft::pages::ui::PageRangeField;
 use craft::ui::buttons::IconButton;
 use craft::ui::contract::overlay::Anchor;
@@ -108,10 +108,10 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     let can_delete = editable && targets.len() < n;
     Row::new().show(ui, |ui, _| {
         let buttons = [
-            (IconId::new("rotate_ccw"), "Rotate counterclockwise", editable),
-            (IconId::new("rotate_cw"), "Rotate clockwise", editable),
-            (IconId::new("trash-2"), "Delete pages (Delete)", can_delete),
-            (IconId::new("file-output"), "Extract pages to a new document", editable),
+            (crate::icons::id("rotate_ccw"), "Rotate counterclockwise", editable),
+            (crate::icons::id("rotate_cw"), "Rotate clockwise", editable),
+            (crate::icons::id("trash-2"), "Delete pages (Delete)", can_delete),
+            (crate::icons::id("file-output"), "Extract pages to a new document", editable),
         ];
         for (at, (icon, label, enabled)) in buttons.into_iter().enumerate() {
             if !IconButton::new(icon).label(tl!(label).to_owned()).enabled(enabled).show(ui).clicked() {
@@ -150,7 +150,7 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         .selection(Bind::given(Selection::default()))
         .show_items(ui, &Rows(lines.len()), &mut |at, _| match lines.get(*at) {
             Some(Line::Row { icon, label, enabled, later, space, .. }) => {
-                let mut row = ListRow::new(tl!(label).to_owned()).icon(IconSpec::svg(IconId::new(icon))).enabled(*enabled).space_above(*space);
+                let mut row = ListRow::new(tl!(label).to_owned()).icon(IconSpec::svg(crate::icons::id(icon))).enabled(*enabled).space_above(*space);
                 if *label == "Insert" {
                     row = row.row_menu();
                 }

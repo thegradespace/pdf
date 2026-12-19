@@ -1098,8 +1098,8 @@ fn draft_session(
         if let Some(c) = blocked {
             let _ = Text::new(undrawable_message(c)).tone(Tone::Bad).show(ui);
         }
-        done = IconButton::new(IconId::new("check")).label(tl!("Done adding text")).show(ui).clicks > 0;
-        discard = IconButton::new(IconId::new("close")).label(tl!("Discard this text (Esc)")).show(ui).clicks > 0;
+        done = IconButton::new(crate::icons::id("check")).label(tl!("Done adding text")).show(ui).clicks > 0;
+        discard = IconButton::new(crate::icons::id("close")).label(tl!("Discard this text (Esc)")).show(ui).clicks > 0;
     });
     if discard || ended == Some(EditorEnd::Cancel) {
         cv.draft = None;
@@ -1682,23 +1682,23 @@ pub(crate) fn image_panel(ui: &mut egui::Ui, img: &pdfcraft_engine::AddedImage) 
                 i.rect = [cx - h / 2.0, cy - w / 2.0, cx + h / 2.0, cy + w / 2.0];
             };
             let button = |ui: &mut egui::Ui, icon: IconId, label: &str| IconButton::new(icon).label(label.to_string()).show(ui).clicks > 0;
-            if button(ui, IconId::new("rotate_ccw"), tl!("Rotate counterclockwise")) {
+            if button(ui, crate::icons::id("rotate_ccw"), tl!("Rotate counterclockwise")) {
                 turn(&mut i, 1);
                 out = Some(ImageAction::Update(AddedContent::Image(i.clone())));
             }
-            if button(ui, IconId::new("rotate_cw"), tl!("Rotate clockwise")) {
+            if button(ui, crate::icons::id("rotate_cw"), tl!("Rotate clockwise")) {
                 turn(&mut i, 3);
                 out = Some(ImageAction::Update(AddedContent::Image(i.clone())));
             }
-            if button(ui, IconId::new(FLIP_HORIZONTAL_ICON), tl!("Flip horizontal")) {
+            if button(ui, crate::icons::id(FLIP_HORIZONTAL_ICON), tl!("Flip horizontal")) {
                 i.flip_h = !i.flip_h;
                 out = Some(ImageAction::Update(AddedContent::Image(i.clone())));
             }
-            if button(ui, IconId::new(FLIP_VERTICAL_ICON), tl!("Flip vertical")) {
+            if button(ui, crate::icons::id(FLIP_VERTICAL_ICON), tl!("Flip vertical")) {
                 i.flip_v = !i.flip_v;
                 out = Some(ImageAction::Update(AddedContent::Image(i.clone())));
             }
-            if button(ui, IconId::new("replace"), tl!("Replace image")) {
+            if button(ui, crate::icons::id("replace"), tl!("Replace image")) {
                 out = Some(ImageAction::Replace);
             }
         });
@@ -1879,15 +1879,22 @@ mod tests {
 
     #[test]
     fn flip_buttons_show_the_mirror_axis_of_the_flip_they_make() {
-        // #1834: Acrobat's Flip horizontal swaps left and right across a vertical axis. Lucide names
-        // its flip icons after the axis drawn, so that is its flip-vertical-2.
-        let svg = |name: &str| {
+        // #1834: Acrobat's Flip horizontal swaps left and right across a vertical axis. The icons keep
+        // Lucide's names, after the axis drawn, so that is flip-vertical-2. Each draws two halves with the
+        // accent fill on one of them: a half beside the axis is taller than wide, one above it wider than tall.
+        let accent_extent = |name: &str| {
             let (_, bytes) = crate::icons::PDFCRAFT.icons.iter().find(|(n, _)| *n == name).expect("bundled icon");
-            String::from_utf8_lossy(bytes).into_owned()
+            let svg = String::from_utf8_lossy(bytes).into_owned();
+            let accent = svg.lines().find(|l| l.contains(r#"class="accent""#)).expect("an accent part").to_owned();
+            let d = accent.split("d=\"").nth(1).and_then(|rest| rest.split('"').next()).unwrap_or_default().to_owned();
+            let numbers: Vec<f32> = d.split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-')).filter_map(|n| n.parse().ok()).collect();
+            let (xs, ys): (Vec<f32>, Vec<f32>) = numbers.chunks_exact(2).map(|p| (p[0], p[1])).unzip();
+            let span = |v: &[f32]| v.iter().cloned().fold(f32::MIN, f32::max) - v.iter().cloned().fold(f32::MAX, f32::min);
+            (span(&xs), span(&ys))
         };
-        let (h, v) = (svg(FLIP_HORIZONTAL_ICON), svg(FLIP_VERTICAL_ICON));
-        assert!(h.contains("M12 2v2") && !h.contains("M4 12H2"), "Flip horizontal draws a vertical axis:\n{h}");
-        assert!(v.contains("M4 12H2") && !v.contains("M12 2v2"), "Flip vertical draws a horizontal axis:\n{v}");
+        let ((hw, hh), (vw, vh)) = (accent_extent(FLIP_HORIZONTAL_ICON), accent_extent(FLIP_VERTICAL_ICON));
+        assert!(hh > hw, "Flip horizontal draws its halves beside a vertical axis ({hw} x {hh})");
+        assert!(vw > vh, "Flip vertical draws its halves above and below a horizontal axis ({vw} x {vh})");
 
         let i = flipped("Flip horizontal");
         assert!(i.flip_h && !i.flip_v, "Flip horizontal mirrors left and right");

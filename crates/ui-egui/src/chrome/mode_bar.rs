@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use craft::behavior::{DisplayOrder, IconId, ItemSource, SelectionChange};
+use craft::behavior::{DisplayOrder, ItemSource, SelectionChange};
 use craft::keymap::CommandRef;
 use craft::ui::bars::{Bar, BarKind};
 use craft::ui::buttons::{CommandSearch, IconButton};
@@ -65,15 +65,15 @@ pub(super) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                     return;
                 }
                 if compact_search {
-                    IconButton::command(IconId::new("search"), "view.palette").label(tl!("Find tools and commands")).show(ui);
+                    IconButton::command(crate::icons::id("search"), "view.palette").label(tl!("Find tools and commands")).show(ui);
                 } else {
                     CommandSearch::new("view.palette", tl!("Find tools and commands")).show(ui);
                 }
                 // Production puts the search first and the document buttons at the right edge.
                 if document_buttons {
-                    IconButton::command(IconId::new("info"), "file.properties").show(ui);
-                    IconButton::command(IconId::new("save"), "file.save").show(ui);
-                    IconButton::command(IconId::new("printer"), "print.dialog").show(ui);
+                    IconButton::command(crate::icons::id("info"), "file.properties").show(ui);
+                    IconButton::command(crate::icons::id("save"), "file.save").show(ui);
+                    IconButton::command(crate::icons::id("printer"), "print.dialog").show(ui);
                 }
             })
             .show(ui, |ui, _| {

@@ -211,10 +211,10 @@ pub(crate) fn pass(ctx: &egui::Context, app: &mut PdfCraftApp) {
 /// The icon and tone of a rule's status.
 fn status_icon(s: Status) -> (IconId, Tone) {
     match s {
-        Status::Passed => (IconId::new("circle-check"), Tone::Good),
-        Status::Failed => (IconId::new("circle-x"), Tone::Bad),
-        Status::Manual => (IconId::new("circle-help"), Tone::Warn),
-        Status::Skipped => (IconId::new("ellipse_dashed"), Tone::Neutral),
+        Status::Passed => (crate::icons::id("circle-check"), Tone::Good),
+        Status::Failed => (crate::icons::id("circle-x"), Tone::Bad),
+        Status::Manual => (crate::icons::id("circle-help"), Tone::Warn),
+        Status::Skipped => (crate::icons::id("ellipse_dashed"), Tone::Neutral),
     }
 }
 
@@ -338,7 +338,7 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut A11yState, doc: DocId) -> Option<Pa
     let mut action = None;
     let Some((_, report)) = report.as_ref().filter(|(d, _)| *d == doc) else {
         let mut notice = Notice::new(Tone::Neutral, tl!("This document hasn't been checked yet."));
-        let icon = IconId::new("accessibility");
+        let icon = crate::icons::id("accessibility");
         if has_icon(&icon) {
             notice = notice.icon(NoticeIcon::Custom(IconSpec::svg(icon)));
         }
@@ -411,7 +411,7 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut A11yState, doc: DocId) -> Option<Pa
                 None => row,
             };
             match &line.kind {
-                LineKind::Category { issues, .. } if *issues > 0 => row.icon(IconSpec::svg(IconId::new("circle-x"))).tone(Tone::Bad),
+                LineKind::Category { issues, .. } if *issues > 0 => row.icon(IconSpec::svg(crate::icons::id("circle-x"))).tone(Tone::Bad),
                 LineKind::Category { .. } | LineKind::Finding { .. } => row,
                 LineKind::Rule { rule, status } => {
                     let (icon, tone) = status_icon(*status);
@@ -782,8 +782,9 @@ impl StackDialog for AltTextDialog {
                     if let Some(on) = alt.decorative.same() {
                         *decorative = *on;
                     }
-                    let back = IconButton::new(IconSpec::svg(IconId::new("chevron_left"))).label(tl!("Previous figure")).enabled(i > 0).show(ui);
-                    let next = IconButton::new(IconSpec::svg(IconId::new("chevron_right"))).label(tl!("Next figure")).enabled(i + 1 < n).show(ui);
+                    let back = IconButton::new(IconSpec::svg(crate::icons::id("chevron_left"))).label(tl!("Previous figure")).enabled(i > 0).show(ui);
+                    let next =
+                        IconButton::new(IconSpec::svg(crate::icons::id("chevron_right"))).label(tl!("Next figure")).enabled(i + 1 < n).show(ui);
                     if back.response().clicked() {
                         value.index = i.saturating_sub(1);
                     }

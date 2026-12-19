@@ -5,7 +5,7 @@
 // PLAN: `craft-draw`, `craft-pages` and `craft-behavior` must be dependencies of pdfcraft-ui-egui (Cargo.toml is not in this set's files).
 use craft::behavior::kurbo::{Point, Rect as DocRect};
 use craft::behavior::overlay::Align;
-use craft::behavior::{CancelReason, Cursor, CursorIcon, IconId, PressState};
+use craft::behavior::{CancelReason, Cursor, CursorIcon, PressState};
 use craft::draw::ui::PerspectiveCropQuad;
 use craft::pages::ui::view::{PageBody, PlacedPage};
 use craft::ui::display::Text;
@@ -149,10 +149,10 @@ pub(crate) fn bar(ui: &mut Ui, body: &PageBody<'_>, session: &mut PageSession, a
                 action = Some(ViewAction::CameraLevel);
             }
             session.camera_done = Some(done);
-            if clicked(&IconButton::new(IconId::new("rotate_ccw")).label(tl!("Rotate counterclockwise")).enabled(allowed).show(ui)) {
+            if clicked(&IconButton::new(crate::icons::id("rotate_ccw")).label(tl!("Rotate counterclockwise")).enabled(allowed).show(ui)) {
                 action = Some(ViewAction::CameraRotate { clockwise: false });
             }
-            if clicked(&IconButton::new(IconId::new("rotate_cw")).label(tl!("Rotate clockwise")).enabled(allowed).show(ui)) {
+            if clicked(&IconButton::new(crate::icons::id("rotate_cw")).label(tl!("Rotate clockwise")).enabled(allowed).show(ui)) {
                 action = Some(ViewAction::CameraRotate { clockwise: true });
             }
             if clicked(&Button::new(tl!("Crop pages")).variant(Variant::GHOST).show(ui)) {

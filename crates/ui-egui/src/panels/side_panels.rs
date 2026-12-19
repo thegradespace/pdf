@@ -13,7 +13,7 @@ use craft::behavior::dock::{
     Action, Column, DockEdge, DockError, DockPlacement, Floating, Group, Layout, Node, PanelPlace, PanelState, Permissions, SplitSize, Target,
     Workspace, node_at,
 };
-use craft::behavior::{Axis, DockSide, IconId};
+use craft::behavior::{Axis, DockSide};
 use craft::keymap::CommandRef;
 use craft::ui::buttons::IconButton;
 use craft::ui::contract::{Bind, BodyCx, PlainData, Props as _, Show as _, SizeLimits};
@@ -425,7 +425,7 @@ impl PanelSpecs<PanelId> for DockSpecs {
             side => {
                 let label = SIDE.iter().position(|p| p == side).and_then(|i| self.side_labels.get(i)).cloned().unwrap_or_default();
                 let icon = side.side().map_or("", side_icon);
-                let mut spec = PanelSpec::new(label).icon(IconSpec::svg(IconId::new(icon))).command(command);
+                let mut spec = PanelSpec::new(label).icon(IconSpec::svg(crate::icons::id(icon))).command(command);
                 if *side == PanelId::Comments {
                     if let Some(count) = self.comments {
                         spec = spec.count(count);
@@ -520,15 +520,17 @@ impl DockPanels<PanelId> for Panels<'_> {
                 if self.app.left == LeftPanel::CalculationOrder {
                     crate::calc_order_ui::header(ui);
                 } else if crate::organize_panel::showing(self.app) {
-                    IconButton::command(IconSpec::svg(IconId::new("chevron_left")), CommandRef::new("tools.all")).show(ui);
-                    IconButton::command(IconSpec::svg(IconId::new("close")), CommandRef::new("page.organize")).label(tl!("Close panel")).show(ui);
+                    IconButton::command(IconSpec::svg(crate::icons::id("chevron_left")), CommandRef::new("tools.all")).show(ui);
+                    IconButton::command(IconSpec::svg(crate::icons::id("close")), CommandRef::new("page.organize"))
+                        .label(tl!("Close panel"))
+                        .show(ui);
                 } else if (self.app.left == LeftPanel::Tool("edit") && self.app.mode != Mode::Edit)
                     || (self.app.mode == Mode::AllTools && matches!(self.app.left, LeftPanel::Tool(_)))
                 {
                     // A tool opened from All tools returns to its list; workspace tabs keep their own panels.
-                    IconButton::command(IconSpec::svg(IconId::new("chevron_left")), CommandRef::new("tools.all")).show(ui);
+                    IconButton::command(IconSpec::svg(crate::icons::id("chevron_left")), CommandRef::new("tools.all")).show(ui);
                 } else if self.app.left == LeftPanel::AllTools {
-                    IconButton::command(IconSpec::svg(IconId::new("maximize_2")), CommandRef::new("tools.expand")).show(ui);
+                    IconButton::command(IconSpec::svg(crate::icons::id("maximize_2")), CommandRef::new("tools.expand")).show(ui);
                 }
             }
             PanelId::Bookmarks => super::bookmarks::header(self.app, ui),

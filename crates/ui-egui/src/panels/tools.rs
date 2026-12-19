@@ -1,4 +1,4 @@
-use craft::behavior::{DisplayOrder, IconId, ItemSource, Selection};
+use craft::behavior::{DisplayOrder, ItemSource, Selection};
 use craft::theme::{
     Variant,
     variant::{Emphasis, Tone},
@@ -84,13 +84,13 @@ pub fn left_panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
 
 /// One tool-group row: its icon, label, badge and the pin part.
 fn tool_row(g: &'static ToolGroup, pinned: bool) -> ListRow<'static> {
-    let mut row = ListRow::new(tl!(g.label).to_owned()).icon(IconSpec::svg(IconId::new(g.icon)));
+    let mut row = ListRow::new(tl!(g.label).to_owned()).icon(IconSpec::svg(crate::icons::id(g.icon)));
     row = row.hue(data_hue(g), HueTarget::Icon);
     if let Some(b) = g.badge {
         row = row.trailing_named(tl!(b).to_owned(), tl!(b).to_owned());
     }
     let pin_name = if pinned { tl!("Unpin from Home") } else { tl!("Pin to Home") }.to_owned();
-    let face = TrailingFace::Icon(IconSpec::svg(IconId::new("pin")));
+    let face = TrailingFace::Icon(IconSpec::svg(crate::icons::id("pin")));
     row = if pinned { row.trailing_part(PIN, face, pin_name) } else { row.trailing_part_revealed(PIN, face, pin_name) };
     let tip = match g.availability {
         Availability::Ready => tl!("Available").to_string(),
@@ -175,7 +175,7 @@ fn item_row(g: &'static ToolGroup, item: &'static ToolItem) -> ListRow<'static> 
         Availability::Provider => "AI",
     };
     let badge = Badge::new(tl!(chip).to_owned()).variant(Variant::look(Emphasis::Soft, if ready { Tone::Good } else { Tone::Neutral }));
-    let row = ListRow::new(tl!(item.label).to_owned()).icon(IconSpec::svg(IconId::new(item.icon))).trailing_field(badge, |_| {});
+    let row = ListRow::new(tl!(item.label).to_owned()).icon(IconSpec::svg(crate::icons::id(item.icon))).trailing_field(badge, |_| {});
     if ready {
         row.hue(data_hue(g), HueTarget::Icon).tooltip(format!("{} — {}", tl!(item.label), item.command))
     } else {

@@ -2,7 +2,7 @@
 //! menu's rows.
 // PLAN: assumed `super::right::PanelResult` (pdf-chrome-w13).
 
-use craft::behavior::{ColumnKey, ColumnWidth, DisplayOrder, IconId, ItemSource, SelectionChange};
+use craft::behavior::{ColumnKey, ColumnWidth, DisplayOrder, ItemSource, SelectionChange};
 use craft::keymap::CommandRef;
 use craft::ui::contract::{CollectionEvent, ColumnSpec, SelectMode, ShowCollection as _};
 use craft::ui::list::{List, ListRow, RowInk, ToggleCell};
@@ -83,7 +83,7 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) -> PanelResult {
     }
     let order = Order(info);
     let columns = vec![
-        ColumnSpec::toggle(EYE, Label::Empty, craft::ui::contract::ToggleColumn::sweepable()).icon(IconId::new("eye")),
+        ColumnSpec::toggle(EYE, Label::Empty, craft::ui::contract::ToggleColumn::sweepable()).icon(crate::icons::id("eye")),
         ColumnSpec::new(NAME, Label::Empty, ColumnWidth::fill(1.0)),
     ];
     let out = List::<usize>::new(tl!("Layers").to_string())

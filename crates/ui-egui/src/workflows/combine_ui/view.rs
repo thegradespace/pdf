@@ -1,6 +1,5 @@
 use std::collections::BTreeSet;
 
-use craft::behavior::IconId;
 use craft::theme::variant::{Tone, Variant};
 use craft::ui::bars::{Bar, BarKind};
 use craft::ui::buttons::{Button, IconButton, SplitButton};
@@ -76,7 +75,7 @@ pub(crate) fn page(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     Panel::new(tl!("Combine files")).titled().fallback_collection(super::collection_id()).show(ui, |ui, _| {
         // Why it can't run is the button's hover text, as in production (no warning line above the grid).
         let why = blocker.clone().unwrap_or_default();
-        let mut combine_button = Button::new(tl!("Combine")).variant(Variant::PRIMARY).icon(IconId::new("files")).enabled(blocker.is_none());
+        let mut combine_button = Button::new(tl!("Combine")).variant(Variant::PRIMARY).icon(crate::icons::id("files")).enabled(blocker.is_none());
         if blocker.is_some() {
             combine_button = combine_button.tooltip(why);
         }
@@ -106,24 +105,24 @@ pub(crate) fn page(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                 (_, 0) => tl!("Remove").to_string(),
                 (_, k) => crate::i18n::fmt(tl!("Remove {n} files"), &[("n", &k.to_string())]),
             };
-            if IconButton::new(IconId::new("chevron_up")).label(tl!("Move up")).enabled(can_up).show(ui).clicked() {
+            if IconButton::new(crate::icons::id("chevron_up")).label(tl!("Move up")).enabled(can_up).show(ui).clicked() {
                 action = Some(RowAction::MoveUp);
             }
-            if IconButton::new(IconId::new("chevron_down")).label(tl!("Move down")).enabled(can_down).show(ui).clicked() {
+            if IconButton::new(crate::icons::id("chevron_down")).label(tl!("Move down")).enabled(can_down).show(ui).clicked() {
                 action = Some(RowAction::MoveDown);
             }
-            if IconButton::new(IconId::new("trash-2")).label(remove).enabled(count > 0 || pages_picked > 0).show(ui).clicked() {
+            if IconButton::new(crate::icons::id("trash-2")).label(remove).enabled(count > 0 || pages_picked > 0).show(ui).clicked() {
                 action = Some(RowAction::Remove);
             }
             let locked = app.combine_draft.iter().zip(&selected).any(|(f, s)| *s && f.lock.is_some());
-            if Button::new(tl!("Unlock…")).icon(IconId::new("lock_open")).enabled(locked).show(ui).clicked() {
+            if Button::new(tl!("Unlock…")).icon(crate::icons::id("lock_open")).enabled(locked).show(ui).clicked() {
                 action = Some(RowAction::Unlock(None));
             }
-            IconButton::command(IconId::new("undo"), "edit.undo").enabled(app.combine_can_undo(true)).show(ui);
-            IconButton::command(IconId::new("redo"), "edit.redo").enabled(app.combine_can_undo(false)).show(ui);
+            IconButton::command(crate::icons::id("undo"), "edit.undo").enabled(app.combine_can_undo(true)).show(ui);
+            IconButton::command(crate::icons::id("redo"), "edit.redo").enabled(app.combine_can_undo(false)).show(ui);
             let views = [
-                Entry::new(CombineView::Grid, tl!("Grid view")).icon(IconId::new("layout_grid")),
-                Entry::new(CombineView::List, tl!("List view")).icon(IconId::new("list")),
+                Entry::new(CombineView::Grid, tl!("Grid view")).icon(crate::icons::id("layout_grid")),
+                Entry::new(CombineView::List, tl!("List view")).icon(crate::icons::id("list")),
             ];
             Segmented::new(tl!("View"), Bind::bound(&mut app.combine_view), &views).show(ui);
             if count > 1 {
@@ -132,11 +131,11 @@ pub(crate) fn page(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
             if grid && n > 0 {
                 // Every file as its pages, or all as cards again.
                 let can_expand = app.combine_draft.iter_mut().any(|f| !app.combine_tab.expanded.contains(&f.id) && expandable(f));
-                if IconButton::new(IconId::new("maximize_2")).label(tl!("Expand all")).enabled(can_expand).show(ui).clicked() {
+                if IconButton::new(crate::icons::id("maximize_2")).label(tl!("Expand all")).enabled(can_expand).show(ui).clicked() {
                     action = Some(RowAction::ExpandAll(true));
                 }
                 let can_collapse = !app.combine_tab.expanded.is_empty();
-                if IconButton::new(IconId::new("minimize-2")).label(tl!("Collapse all")).enabled(can_collapse).show(ui).clicked() {
+                if IconButton::new(crate::icons::id("minimize-2")).label(tl!("Collapse all")).enabled(can_collapse).show(ui).clicked() {
                     action = Some(RowAction::ExpandAll(false));
                 }
                 ThumbnailSlider::new(tl!("Card size"), Bind::bound(&mut app.combine_zoom), TileZoom::Ladder).show(ui);
@@ -223,11 +222,11 @@ pub(crate) fn page(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
 #[cfg(not(target_arch = "wasm32"))]
 fn add_files(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     let entries = [
-        Entry::new(AddHow::Files, tl!("Add files…")).icon(IconId::new("new_file")),
-        Entry::new(AddHow::Folder, tl!("Add folder…")).icon(IconId::new("folder")),
-        Entry::new(AddHow::Subfolders, tl!("Add folder and subfolders…")).icon(IconId::new("folder_open")),
+        Entry::new(AddHow::Files, tl!("Add files…")).icon(crate::icons::id("new_file")),
+        Entry::new(AddHow::Folder, tl!("Add folder…")).icon(crate::icons::id("folder")),
+        Entry::new(AddHow::Subfolders, tl!("Add folder and subfolders…")).icon(crate::icons::id("folder_open")),
     ];
-    let out = SplitButton::new(tl!("Add files…"), &entries).arrow_label(tl!("More ways to add files")).icon(IconId::new("plus")).show(ui);
+    let out = SplitButton::new(tl!("Add files…"), &entries).arrow_label(tl!("More ways to add files")).icon(crate::icons::id("plus")).show(ui);
     if out.response.clicked() {
         app.combine_dialog();
     }
@@ -242,7 +241,7 @@ fn add_files(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
 /// "Add files…" alone: a browser has no folders to add.
 #[cfg(target_arch = "wasm32")]
 fn add_files(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
-    if Button::new(tl!("Add files…")).icon(IconId::new("plus")).show(ui).clicked() {
+    if Button::new(tl!("Add files…")).icon(crate::icons::id("plus")).show(ui).clicked() {
         app.combine_dialog();
     }
 }
@@ -254,7 +253,7 @@ fn add_open_documents(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     // `None` is every open document.
     let mut entries: Vec<Entry<Option<usize>>> = vec![Entry::new(None, tl!("All open documents"))];
     entries.extend(open.iter().map(|(i, name)| Entry::new(Some(*i), name.clone())));
-    let opener = Button::new(tl!("Add open documents")).icon(IconId::new("new_file")).enabled(!open.is_empty()).show(ui);
+    let opener = Button::new(tl!("Add open documents")).icon(crate::icons::id("new_file")).enabled(!open.is_empty()).show(ui);
     let picked = Menu::new(tl!("Add open documents")).opened_by(&opener, Trigger::Click).pick(ui, &entries).picked;
     match picked {
         Some(Some(i)) => app.add_open_documents(&[i]),

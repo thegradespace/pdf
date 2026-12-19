@@ -4,7 +4,7 @@
 
 use std::hash::{Hash, Hasher};
 
-use craft::behavior::{IconId, Selection};
+use craft::behavior::Selection;
 use craft::i18n::matcher::Matcher;
 use craft::keymap::CommandRef;
 use craft::ui::contract::{ActivateOn, Bind, CollectionEvent, Props as _, SelectMode, Show as _, ShowCollection as _, ShowContainer as _};
@@ -52,7 +52,7 @@ fn query_stamp(query: &str) -> u64 {
 /// none, its availability (a planned tool is dimmed with its milestone).
 fn tile(g: &'static ToolGroup, items: &[&'static str]) -> Tile<'static> {
     let mut tile = Tile::new(tl!(g.label).to_owned())
-        .icon(IconSpec::svg(IconId::new(g.icon)))
+        .icon(IconSpec::svg(crate::icons::id(g.icon)))
         .hue(DataColor::new(Color32::from_rgb(g.hue[0], g.hue[1], g.hue[2])));
     // What found the tool, or else whether it works today.
     let note = if items.is_empty() {
@@ -85,7 +85,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     let mut escape = false;
     Panel::new(tl!("All tools").to_owned())
         .titled()
-        .commands([HeaderCommand::new(IconId::new("minimize-2"), CommandRef::new("tools.collapse"))])
+        .commands([HeaderCommand::new(crate::icons::id("minimize-2"), CommandRef::new("tools.collapse"))])
         .show(ui, |ui, cx| {
             // The search field takes the keys whenever nothing else holds them, as it did when the view opened.
             TextField::search(tl!("Search tools and commands…").to_owned(), Bind::bound(&mut app.all_tools_query))

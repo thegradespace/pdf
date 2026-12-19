@@ -1,123 +1,39 @@
-//! The app's own icon set: the Lucide documents (ISC licence, see assets/icons/LICENSE-lucide.txt) that the
-//! built-in catalogue has no icon for. Names the catalogue serves are drawn by the catalogue, so none of them is
-//! listed here (`register_app_icons` refuses a clashing name and only logs it).
+//! Gradespace PDF's interface icons: soft duotone SVGs in `crates/ui-egui/icons/` (Phosphor Icons 2.1.1, MIT, adapted,
+//! and our own drawings in the same style; `scripts/gs-ui-icons.py` builds them, `icons/MAPPING.md` lists each source),
+//! registered as the app icon set. Each document's outline is drawn in the icon's ink and its parts marked
+//! `class="accent"` in the theme's accent, at 30 %, so the set reads the Gradespace blue in light and dark.
+//!
+//! The framework's catalogue wins a name clash, so the app's drawings of names the catalogue has (`close`,
+//! `chevron_down`) are registered as `gs.<name>`, and [`id`] and [`name`] give the app's drawing wherever the
+//! interface names an icon. Icons the framework draws inside its own widgets (a drop-down's chevron, a dialog's close
+//! button) stay the catalogue's.
 
+use craft::behavior::IconId;
 use craft::ui::primitives::{AppIcons, register_app_icons};
 
-// PLAN: the writer round's file deletion removed every assets/icons/*.svg; the 83 files listed in `ICONS` and
-// circle-check, triangle-alert and circle-x (the source of crates/sign/src/status_layers.rs's path data, entries kept
-// in ATTRIBUTION.toml) must be restored from the base (`git checkout <base> -- assets/icons/<name>.svg`), byte for
-// byte, so `include_bytes!` and the SHA-256 entries hold. The other 105 stay deleted.
+mod svg_table;
 
-/// One icon document of `assets/icons/`, named as its file.
-macro_rules! icon {
-    ($name:literal) => {
-        ($name, include_bytes!(concat!("../../../assets/icons/", $name, ".svg")) as &[u8])
-    };
-}
-
-/// The documents, named as the engine's icon strings and `CommentTool::icon` name them.
-const ICONS: &[(&str, &[u8])] = &[
-    icon!("a-large-small"),
-    icon!("accessibility"),
-    icon!("arrow-up-right"),
-    icon!("badge-check"),
-    icon!("bell"),
-    icon!("book-open"),
-    icon!("bookmark-plus"),
-    icon!("braces"),
-    icon!("camera"),
-    icon!("check-circle-2"),
-    icon!("chevrons-down"),
-    icon!("chevrons-up"),
-    icon!("circle-check"),
-    icon!("circle-help"),
-    icon!("circle-x"),
-    icon!("clipboard-paste"),
-    icon!("clock-3"),
-    icon!("cloud-upload"),
-    icon!("code-xml"),
-    icon!("columns-2"),
-    icon!("columns-3"),
-    icon!("copy-plus"),
-    icon!("ellipsis-vertical"),
-    icon!("file-check"),
-    icon!("file-code"),
-    icon!("file-down"),
-    icon!("file-input"),
-    icon!("file-lock-2"),
-    icon!("file-minus"),
-    icon!("file-output"),
-    icon!("file-pen-line"),
-    icon!("file-plus-2"),
-    icon!("file-scan"),
-    icon!("file-search"),
-    icon!("file-spreadsheet"),
-    icon!("file-symlink"),
-    icon!("file-text"),
-    icon!("file-x"),
-    icon!("files"),
-    icon!("film"),
-    icon!("filter"),
-    icon!("flip-horizontal-2"),
-    icon!("flip-vertical-2"),
-    icon!("folder-plus"),
-    icon!("freehand-highlighter"),
-    icon!("git-compare"),
-    icon!("hash"),
-    icon!("heading"),
-    icon!("highlighter"),
-    icon!("image-plus"),
-    icon!("languages"),
-    icon!("list-checks"),
-    icon!("maximize"),
-    icon!("message-circle-reply"),
-    icon!("message-square-plus"),
-    icon!("message-square-quote"),
-    icon!("message-square-text"),
-    icon!("messages-square"),
-    icon!("mic"),
-    icon!("minimize"),
-    icon!("minimize-2"),
-    icon!("move-horizontal"),
-    icon!("move-right"),
-    icon!("panel-left"),
-    icon!("panel-right"),
-    icon!("paperclip"),
-    icon!("pen-line"),
-    icon!("pin-off"),
-    icon!("presentation"),
-    icon!("printer"),
-    icon!("replace"),
-    icon!("reply"),
-    icon!("rows-3"),
-    icon!("scan-text"),
-    icon!("send"),
-    icon!("settings-2"),
-    icon!("share-2"),
-    icon!("shield-check"),
-    icon!("signature"),
-    icon!("square-dashed-mouse-pointer"),
-    icon!("square-terminal"),
-    icon!("squares-subtract"),
-    icon!("sticky-note"),
-    icon!("tag"),
-    icon!("text-cursor-input"),
-    icon!("text-select"),
-    icon!("trash-2"),
-    icon!("triangle-alert"),
-    icon!("type"),
-    icon!("user-round"),
-    icon!("wrench"),
-];
-
-/// The app's set, registered beside the catalogue by [`register`]. Its documents are drawn as drawn: they carry
-/// Lucide's own stroke width.
-pub(crate) static PDFCRAFT: AppIcons = AppIcons::new("pdfcraft", None, ICONS);
+/// The app's set, registered beside the catalogue by [`register`]. Its documents are filled outlines drawn as they
+/// are, so every icon keeps Phosphor's weight.
+pub(crate) static PDFCRAFT: AppIcons = AppIcons::new("pdfcraft", None, svg_table::TABLE);
 
 /// Makes the app's icons known to every icon lookup; runs before the first pass.
 pub(crate) fn register() {
     register_app_icons(&PDFCRAFT);
+}
+
+/// The name of the icon the app draws for `name`: its own drawing (`gs.<name>`) where the catalogue has the same
+/// name, else `name` itself.
+pub(crate) fn name(name: &'static str) -> &'static str {
+    match svg_table::OWN_OVER_CATALOGUE.binary_search_by(|(plain, _)| (*plain).cmp(name)) {
+        Ok(at) => svg_table::OWN_OVER_CATALOGUE[at].1,
+        Err(_) => name,
+    }
+}
+
+/// The icon the app draws for `name` ([`name`]).
+pub(crate) fn id(icon: &'static str) -> IconId {
+    IconId::new(name(icon))
 }
 
 #[cfg(test)]
@@ -170,7 +86,7 @@ mod tests {
                     let source = std::fs::read_to_string(&path).expect("UI source file").replace("\r\n", "\n");
                     let code = source.split("#[cfg(test)]\nmod ").next().unwrap_or_default();
                     let file = path.strip_prefix(&root).unwrap_or(&path).display().to_string();
-                    for call in code.split("IconId::new(").skip(1) {
+                    for call in code.split("IconId::new(").skip(1).chain(code.split("icons::id(").skip(1)) {
                         if let Some((name, _)) = call.trim_start().strip_prefix('"').and_then(|rest| rest.split_once('"')) {
                             names.push((file.clone(), Cow::Owned(name.to_owned())));
                         }
@@ -189,10 +105,17 @@ mod tests {
         let literals = literal_icons();
         assert!(!literals.is_empty(), "the UI source names icons with IconId::new");
         let named = engine_icons().into_iter().map(|(owner, name)| (owner, Cow::Borrowed(name))).chain(command_icons()).chain(literals);
-        let missing: Vec<String> =
-            named.filter(|(_, name)| !has_icon(&IconId::from(name.clone()))).map(|(owner, name)| format!("{owner}: {name}")).collect();
+        let missing: Vec<String> = named
+            .filter(|(_, n)| !has_icon(&IconId::from(Cow::Owned(name_of(n).to_owned()))))
+            .map(|(owner, name)| format!("{owner}: {name}"))
+            .collect();
         assert!(missing.is_empty(), "icons nobody has: {missing:?}");
-        assert!(has_icon(&IconId::new(crate::chrome::HOME_ICON)), "the title bar Home icon resolves");
+        // Every name the interface uses is drawn by the app's own set, so the whole interface is one style.
+        let named = engine_icons().into_iter().map(|(owner, name)| (owner, Cow::Borrowed(name))).chain(literal_icons());
+        let foreign: Vec<String> =
+            named.filter(|(_, n)| !PDFCRAFT.icons.iter().any(|(own, _)| *own == name_of(n))).map(|(owner, n)| format!("{owner}: {n}")).collect();
+        assert!(foreign.is_empty(), "icons the app set does not draw: {foreign:?}");
+        assert!(has_icon(&id(crate::chrome::HOME_ICON)), "the title bar Home icon resolves");
         for name in ["circle-check", "circle-x", "triangle-alert"] {
             assert!(has_icon(&IconId::new(name)), "signature notice icon {name}");
         }
@@ -201,6 +124,39 @@ mod tests {
             ["message-square-plus", "type", "highlighter", "move-right", "message-square-quote", "message-square-text", "replace", "paperclip"]
         {
             assert!(has_icon(&IconId::new(name)), "comment tool icon {name}");
+        }
+    }
+
+    /// The app's name for `n` ([`name`]), for a name not known at compile time.
+    fn name_of(n: &str) -> &str {
+        match svg_table::OWN_OVER_CATALOGUE.iter().find(|(plain, _)| *plain == n) {
+            Some((_, own)) => own,
+            None => n,
+        }
+    }
+
+    /// One style: every document has its accent part at 30 %, or is a small control glyph drawn in ink only.
+    #[test]
+    fn the_set_is_soft_duotone_and_has_no_sparkle() {
+        for (icon, svg) in PDFCRAFT.icons {
+            let svg = std::str::from_utf8(svg).expect("an SVG is text");
+            assert!(svg.contains("currentColor"), "{icon} is drawn in the interface ink");
+            for banned in "spark magic wand star-four".split(' ') {
+                assert!(!icon.contains(banned) && !svg.contains(banned), "{icon}: no sparkle or magic icons");
+            }
+        }
+        let duotone =
+            PDFCRAFT.icons.iter().filter(|(_, svg)| std::str::from_utf8(svg).is_ok_and(|s| s.contains(r#"class="accent" opacity="0.3""#))).count();
+        assert!(duotone * 10 >= PDFCRAFT.icons.len() * 8, "most icons have the 30 % accent part ({duotone} of {})", PDFCRAFT.icons.len());
+    }
+
+    /// The table [`name`] searches is sorted, and each own drawing is registered.
+    #[test]
+    fn own_over_catalogue_is_sorted_and_registered() {
+        let names: Vec<&str> = svg_table::OWN_OVER_CATALOGUE.iter().map(|(plain, _)| *plain).collect();
+        assert!(names.windows(2).all(|w| w[0] < w[1]), "sorted for the binary search");
+        for (_, own) in svg_table::OWN_OVER_CATALOGUE {
+            assert!(PDFCRAFT.icons.iter().any(|(n, _)| n == own), "{own} is in the set");
         }
     }
 

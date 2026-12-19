@@ -1,4 +1,4 @@
-use craft::behavior::{IconId, Mixed};
+use craft::behavior::Mixed;
 use craft::ui::buttons::{IconButton, ToggleButton};
 use craft::ui::choice::Swatch;
 use craft::ui::contract::{Bind, Props as _, Show as _, ShowContainer as _};
@@ -272,7 +272,7 @@ pub(crate) fn quick_bar_controls(ui: &mut egui::Ui, tool: CommentTool, prefs: &m
     let style = prefs.style(tool);
     let mut out = QuickBarPick::default();
     let mut pinned = prefs.pinned;
-    ToggleButton::new(tl!("Keep tool selected"), Bind::bound(&mut pinned)).icon(IconId::new("pin")).icon_only().show(ui);
+    ToggleButton::new(tl!("Keep tool selected"), Bind::bound(&mut pinned)).icon(crate::icons::id("pin")).icon_only().show(ui);
     prefs.pinned = pinned;
     popover_from(
         ui,
@@ -313,7 +313,7 @@ pub(crate) fn quick_bar_controls(ui: &mut egui::Ui, tool: CommentTool, prefs: &m
     popover_from(
         ui,
         tl!("Opacity"),
-        |ui| IconButton::new(IconId::new("blend")).label(tl!("Opacity")).show(ui).response,
+        |ui| IconButton::new(crate::icons::id("blend")).label(tl!("Opacity")).show(ui).response,
         |ui| {
             let mut percent = (style.opacity * 100.0).round();
             let start = percent;
@@ -330,7 +330,7 @@ pub(crate) fn quick_bar_controls(ui: &mut egui::Ui, tool: CommentTool, prefs: &m
         popover_from(
             ui,
             tl!("Line thickness"),
-            |ui| IconButton::new(IconId::new("adjustments")).label(tl!("Line thickness")).show(ui).response,
+            |ui| IconButton::new(crate::icons::id("adjustments")).label(tl!("Line thickness")).show(ui).response,
             |ui| {
                 let mut w = style.width;
                 SliderField::new(tl!("Line thickness"), Bind::bound(&mut w), tool.min_width()..=super::MAX_LINE_WIDTH).step(0.5).unit("pt").show(ui);

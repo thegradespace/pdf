@@ -66,7 +66,7 @@ impl Act {
     }
 
     pub(super) fn icon(self) -> IconId {
-        IconId::new(match self {
+        crate::icons::id(match self {
             Act::Preview => "search",
             Act::Expand => "chevron_down",
             Act::Collapse => "chevron_up",
@@ -133,7 +133,7 @@ impl<'a> Pictures<'a> {
     /// `tile` showing `face`: the picture of `key`, or the icon.
     fn put(self, tile: Tile<'a>, key: CombineKey, face: Face) -> Tile<'a> {
         match face {
-            Face::Icon(icon) => tile.icon(IconId::new(icon)),
+            Face::Icon(icon) => tile.icon(crate::icons::id(icon)),
             Face::Page(size) => tile.thumb(aspect_of(size), move |cx, rect| {
                 let ctx = cx.painter.ctx().clone();
                 let request = ThumbRequest::for_cell(rect.width().max(rect.height()), cx.painter.pixels_per_point());
@@ -193,7 +193,8 @@ pub(super) fn file_tile<'a>(f: &'a CombineFile, check: &Result<usize, String>, t
             lines.push(tl!("Added more than once").to_string());
         }
         says.extend(lines.iter().cloned());
-        tile = tile.badge(TileBadge::new(BadgeSlot::EndTop, BadgeKind::Glyph(IconId::new("warning")), Tone::Warn, Some(lines.join("\n").into())));
+        tile =
+            tile.badge(TileBadge::new(BadgeSlot::EndTop, BadgeKind::Glyph(crate::icons::id("warning")), Tone::Warn, Some(lines.join("\n").into())));
     }
     if takes > 1 {
         tile = tile.stack(takes).stack_look(StackLook::Sheets);

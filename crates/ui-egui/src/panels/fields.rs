@@ -99,13 +99,13 @@ fn heading(info: &DocInfo, page: Option<usize>) -> String {
 /// The icon a field kind shows.
 fn kind_icon(kind: &FieldKind) -> IconId {
     match kind {
-        FieldKind::Text => IconId::new("text-cursor-input"),
-        FieldKind::CheckBox => IconId::new("check-circle-2"),
-        FieldKind::Radio => IconId::new("circle"),
-        FieldKind::PushButton | FieldKind::Unknown => IconId::new("square"),
-        FieldKind::Combo => IconId::new("chevron_down"),
-        FieldKind::List => IconId::new("list"),
-        FieldKind::Signature => IconId::new("signature"),
+        FieldKind::Text => crate::icons::id("text-cursor-input"),
+        FieldKind::CheckBox => crate::icons::id("check-circle-2"),
+        FieldKind::Radio => crate::icons::id("circle"),
+        FieldKind::PushButton | FieldKind::Unknown => crate::icons::id("square"),
+        FieldKind::Combo => crate::icons::id("chevron_down"),
+        FieldKind::List => crate::icons::id("list"),
+        FieldKind::Signature => crate::icons::id("signature"),
     }
 }
 
@@ -177,8 +177,8 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) -> PanelResult {
                 // Each arrow names the field it moves.
                 let named = |tip: &str| format!("{}: {}", tl!(tip), field.name);
                 list_row = list_row
-                    .trailing_part(EARLIER, TrailingFace::Icon(IconSpec::svg(IconId::new("chevron_up"))), named("Earlier in tab order"))
-                    .trailing_part(LATER, TrailingFace::Icon(IconSpec::svg(IconId::new("chevron_down"))), named("Later in tab order"));
+                    .trailing_part(EARLIER, TrailingFace::Icon(IconSpec::svg(crate::icons::id("chevron_up"))), named("Earlier in tab order"))
+                    .trailing_part(LATER, TrailingFace::Icon(IconSpec::svg(crate::icons::id("chevron_down"))), named("Later in tab order"));
             }
             list_row
         },

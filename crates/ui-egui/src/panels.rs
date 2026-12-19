@@ -40,7 +40,7 @@ pub(crate) fn empty_state(ui: &mut egui::Ui, icon: &'static str, text: &str) {
     use craft::ui::contract::Show as _;
     craft::ui::notices::Notice::new(craft::theme::variant::Tone::Neutral, text.to_string())
         .layout(craft::ui::notices::NoticeLayout::Centred)
-        .icon(craft::ui::notices::NoticeIcon::Custom(craft::ui::primitives::IconSpec::svg(craft::behavior::IconId::new(icon))))
+        .icon(craft::ui::notices::NoticeIcon::Custom(craft::ui::primitives::IconSpec::svg(crate::icons::id(icon))))
         .show(ui);
 }
 
