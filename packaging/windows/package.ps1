@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build, sign and package PdfCraft for Windows.
+  Build, sign and package Gradespace PDF for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
@@ -70,7 +70,7 @@ New-Item -ItemType Directory -Force -Path $Dist | Out-Null
 if (-not $env:PDFCRAFT_BUILD_SHA) { $env:PDFCRAFT_BUILD_SHA = (git -C $Root rev-parse HEAD 2>$null) }
 if (-not $env:PDFCRAFT_BUILD_DATE) { $env:PDFCRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd') }
 
-Write-Output "PdfCraft $Version for Windows $Arch ($Target)"
+Write-Output "Gradespace PDF $Version for Windows $Arch ($Target)"
 
 # A nightly build is a separate channel: it delegates to nightly.ps1 before any stable packaging.
 if ($Nightly) {

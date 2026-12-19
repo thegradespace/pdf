@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Gradespace PDF: the Gradespace ring on the app's red tile, with a page inside it. -->
+  <defs>
+    <linearGradient id="n" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C2321F"/>
+      <stop offset="1" stop-color="#6E170C"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#n)"/>
+  <path d="M374.6 156 A154 154 0 1 0 374.6 356" fill="none" stroke="#FFFFFF" stroke-width="64"/>
+  <path d="M206 194 H274 L306 226 V318 H206 Z" fill="none" stroke="#FFC4B8" stroke-width="22" stroke-linejoin="round"/>
+  <path d="M272 194 V228 H306" fill="none" stroke="#FFC4B8" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M232 260 H280 M232 288 H268" fill="none" stroke="#FFC4B8" stroke-width="16" stroke-linecap="round"/>
+  <rect x="330" y="286" width="72" height="28" rx="14" fill="#FFC4B8"/>
+</svg>

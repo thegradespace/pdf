@@ -275,7 +275,7 @@ class Checks(unittest.TestCase):
         for broken in (DETAILS.replace("flags=0x10000(runtime)", "flags=0x0(none)"),
                        DETAILS.replace("Timestamp=23 Nov 2026\n", "Signed Time=23 Nov 2026\n"),
                        "Identifier=pdfcraft-1234\nSignature=adhoc\nTeamIdentifier=not set\n",
-                       DETAILS.replace("ai.storyteller.pdfcraft.nightly", "ai.storyteller.pdfcraft"),
+                       DETAILS.replace("ai.storyteller.pdfcraft.nightly", "com.gradespace.pdf"),
                        DETAILS.replace("ai.storyteller.pdfcraft.nightly", "aiXstorytellerXpdfcraftXnightly")):
             with self.subTest(broken=broken):
                 self.assertNotEqual(lib("mac_nightly_check_signature", broken, TEAM)[0], 0)
