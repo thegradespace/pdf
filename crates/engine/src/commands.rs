@@ -358,7 +358,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     c("redact.apply", "Apply redactions…", None, None, HasRedactions, "check"),
     c("redact.clear", "Clear redaction marks", None, None, HasRedactions, "eraser"),
     c("protect.remove_hidden", "Remove hidden information…", None, None, Modification, "eye_off"),
-    c("redact.sanitize", "Sanitize document…", None, None, Modification, "sparkles"),
+    c("redact.sanitize", "Sanitize document…", None, None, Modification, "brush_cleaning"),
     c("form.field.properties", "Field properties…", None, None, HasFields, "settings-2"),
     c("form.add.text", "Add a text field", None, None, Modification, "text-cursor-input"),
     c("form.add.text_table", "Add text field table", None, None, Modification, "grid"),
@@ -400,7 +400,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     c("tools.document_js", "Document JavaScripts…", None, None, Modification, "file-code"),
     c("ocr.recognize", "Recognize text…", None, None, Modification, "scan-text"),
     c("ocr.enhance_camera", "Enhance camera image", None, None, Modification, "camera"),
-    c("ocr.enhance", "Enhance scanned file…", None, None, Modification, "sparkles"),
+    c("ocr.enhance", "Enhance scanned file…", None, None, Modification, "file-scan"),
     c("ocr.recognize_batch", "Recognize text in multiple files…", None, None, Nothing, "files"),
     c("ocr.correct", "Correct recognized text…", None, None, Document, "text-select"),
     c("a11y.check", "Check for accessibility…", None, None, Document, "accessibility"),
@@ -450,12 +450,11 @@ pub const COMMANDS: &[CommandSpec] = &[
     c("prepress.hairlines", "Fix hairlines…", None, None, Modification, "minus"),
     c("page.properties", "Page properties…", PAGES, None, Modification, "info"),
     c("help.shortcuts", "Keyboard shortcuts", HELP, None, Nothing, "circle-help"),
-    c("help.discord", "Join the ArtCraft Discord", HELP, None, Nothing, "messages-square"),
-    c("help.app_page", "PdfCraft web page", HELP, None, Nothing, "globe"),
-    c("help.github", "PdfCraft on GitHub", HELP, None, Nothing, "code-xml"),
-    c("help.website", "ArtCraft website", HELP, None, Nothing, "open"),
+    // Gradespace PDF: upstream's Discord and website are not this program's to offer (see `links`).
+    c("help.app_page", "Report a problem", HELP, None, Nothing, "messages-square"),
+    c("help.github", "Gradespace PDF on GitHub", HELP, None, Nothing, "code-xml"),
     c("help.check_updates", "Check for updates…", HELP, None, Nothing, "cloud"),
-    c("help.about", "About PdfCraft", HELP, None, Nothing, "info"),
+    c("help.about", "About Gradespace PDF", HELP, None, Nothing, "info"),
 ];
 
 pub fn command(id: &str) -> Option<&'static CommandSpec> {

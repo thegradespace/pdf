@@ -1,16 +1,22 @@
-//! Where PdfCraft and the ArtCraft community live on the web. One table, so the Help menu, the
-//! About dialog, the home screen, the CLI and the README agree.
+//! Where Gradespace PDF lives on the web. One table, so the Help menu, the About dialog, the home
+//! screen, the CLI and the README agree.
+//!
+//! Gradespace PDF is based on PdfCraft by the ArtCraft team. Upstream's links (its website, its
+//! Discord and its repository) are not offered as this program's: nobody there can help with this
+//! fork, and upstream's brand terms ask forks not to present themselves as upstream's.
 
 use icu_properties::props::Script;
 use std::path::{Path, PathBuf};
 
-/// The app's name in ArtCraft URLs (`getartcraft.com/apps/{APP}`, `github.com/storytold/{APP}`).
+/// The app's machine name (binary, package and asset stem).
 pub const APP: &str = "pdfcraft";
 
-pub const DISCORD: &str = "https://discord.gg/artcraft";
-pub const WEBSITE: &str = "https://getartcraft.com";
-pub const APP_PAGE: &str = "https://getartcraft.com/apps/pdfcraft";
-pub const GITHUB: &str = "https://github.com/storytold/pdfcraft";
+/// Where this program's source is.
+pub const GITHUB: &str = "https://github.com/thegradespace/pdf";
+/// Where problems with this program are reported.
+pub const ISSUES: &str = "https://github.com/thegradespace/pdf/issues";
+/// The program this one is based on.
+pub const UPSTREAM: &str = "https://github.com/storytold/pdfcraft";
 
 /// A link and the registry command that opens it.
 #[derive(Clone, Copy, Debug)]
@@ -22,12 +28,10 @@ pub struct Link {
     pub icon: &'static str,
 }
 
-/// In the order they are shown. Discord comes first: it is where people get help fastest.
+/// In the order they are shown.
 pub const LINKS: &[Link] = &[
-    Link { command: "help.discord", label: "Join the ArtCraft Discord", url: DISCORD, icon: "messages-square" },
-    Link { command: "help.app_page", label: "PdfCraft web page", url: APP_PAGE, icon: "globe" },
-    Link { command: "help.github", label: "PdfCraft on GitHub", url: GITHUB, icon: "code-xml" },
-    Link { command: "help.website", label: "ArtCraft website", url: WEBSITE, icon: "open" },
+    Link { command: "help.github", label: "Gradespace PDF on GitHub", url: GITHUB, icon: "code-xml" },
+    Link { command: "help.app_page", label: "Report a problem", url: ISSUES, icon: "messages-square" },
 ];
 
 pub fn for_command(id: &str) -> Option<&'static Link> {

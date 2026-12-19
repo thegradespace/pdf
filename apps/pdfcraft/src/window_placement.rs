@@ -16,11 +16,11 @@ pub(super) fn restore(window: &winit::window::Window) {
         if hwnd.ptr() as isize == raw.hwnd.get()
             && let Err(error) = fit_restore_bounds(&hwnd)
         {
-            log::warn!("could not fit the restored PdfCraft window: {error}");
+            log::warn!("could not fit the restored Gradespace PDF window: {error}");
         }
         true
     }) {
-        log::warn!("could not read the PdfCraft window placement: {error}");
+        log::warn!("could not read the Gradespace PDF window placement: {error}");
     }
 }
 

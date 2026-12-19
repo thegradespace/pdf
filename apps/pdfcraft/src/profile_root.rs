@@ -8,21 +8,22 @@ use craft_nightly::AppProfileSpec;
 pub const NIGHTLY_FLATPAK_ID: &str = "ai.storyteller.pdfcraft.nightly";
 
 /// The app id eframe derives stable's storage folder from.
-const STABLE_APP_ID: &str = "ai.storyteller.pdfcraft";
+const STABLE_APP_ID: &str = "com.gradespace.pdf";
 
 /// The subfolder autosave and recovery write inside a nightly profile.
 pub const AUTOSAVE: &str = "autosave";
 
-const STABLE_DIR_NAMES: [&str; 3] = ["pdfcraft", "PdfCraft", "PrintCraft"];
+// Gradespace PDF: our folder, and the folders of the program this one is based on, are all off limits to Nightly.
+const STABLE_DIR_NAMES: [&str; 4] = ["pdfcraft", "Gradespace PDF", "PdfCraft", "PrintCraft"]; // brand-ok: upstream folder names
 const FORBIDDEN_ENV_VARS: [&str; 1] = ["PDFCRAFT_CONFIG_DIR"];
-const PORTABLE_MARKERS: [&str; 3] = ["portable.txt", "PdfCraft.portable", "PdfCraftData"];
+const PORTABLE_MARKERS: [&str; 3] = ["portable.txt", "PdfCraft.portable", "PdfCraftData"]; // brand-ok: marker file names, as packaging writes them
 const PROFILE_FOLDERS: [&str; 5] = [AUTOSAVE, "logs", "single-instance", "dictionary", "Digital IDs"];
 
 /// Builds PDFCraft's [`AppProfileSpec`] for `craft_nightly` validation.
 pub fn spec() -> AppProfileSpec {
     AppProfileSpec {
         app_id: "pdfcraft",
-        display_name: "PdfCraft",
+        display_name: "Gradespace PDF",
         stable_dir_names: &STABLE_DIR_NAMES,
         stable_package_id: STABLE_APP_ID,
         nightly_package_id: NIGHTLY_FLATPAK_ID,
@@ -41,7 +42,7 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
     {
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs_env(key) {
-                roots.push(base.join("ArtCraft").join("PdfCraft"));
+                roots.push(base.join("Gradespace").join("Gradespace PDF"));
             }
         }
     }
@@ -50,18 +51,18 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
     {
         roots.extend(["/usr/bin/pdfcraft", "/usr/local/bin/pdfcraft", "/opt/pdfcraft"].map(PathBuf::from));
         if let Some(home) = non_empty_abs_env("HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.pdfcraft"));
+            roots.push(home.join(".var/app/com.gradespace.pdf"));
         }
     }
 
     #[cfg(target_os = "macos")]
     {
-        roots.push(PathBuf::from("/Applications/PdfCraft.app"));
+        roots.push(PathBuf::from("/Applications/Gradespace PDF.app"));
         if let Some(home) = non_empty_abs_env("HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.pdfcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.pdfcraft.savedState"));
-            roots.push(home.join("Applications/PdfCraft.app"));
+            roots.push(library.join("Preferences/com.gradespace.pdf.plist"));
+            roots.push(library.join("Saved Application State/com.gradespace.pdf.savedState"));
+            roots.push(home.join("Applications/Gradespace PDF.app"));
         }
     }
 
@@ -111,9 +112,9 @@ mod tests {
     fn spec_preserves_pdfcraft_isolation_contract() {
         let spec = spec();
         assert_eq!(spec.app_id, "pdfcraft");
-        assert_eq!(spec.display_name, "PdfCraft");
+        assert_eq!(spec.display_name, "Gradespace PDF");
         assert_eq!(spec.stable_dir_names, &STABLE_DIR_NAMES);
-        assert_eq!(spec.stable_package_id, "ai.storyteller.pdfcraft");
+        assert_eq!(spec.stable_package_id, "com.gradespace.pdf");
         assert_eq!(spec.nightly_package_id, NIGHTLY_FLATPAK_ID);
         assert_eq!(nightly_flatpak_id(spec.app_id), NIGHTLY_FLATPAK_ID);
         assert_eq!(spec.profile_root_env, None);

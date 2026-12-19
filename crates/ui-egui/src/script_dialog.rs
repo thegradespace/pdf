@@ -508,7 +508,7 @@ mod review13_ui_tests {
 
     /// Create a native app over `files` with a visible synthetic blank document and no renderer.
     fn app_over(ctx: &egui::Context, files: Arc<ScriptedFiles>) -> (PdfCraftApp, DocId) {
-        let host = Host::builder(AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" }).files(files).build();
+        let host = Host::builder(AppInfo { id: "pdfcraft", name: "Gradespace PDF", version: "0" }).files(files).build();
         let (intake, _) = FileIntake::new(Wake::none());
         let clipboard = Clipboard::new(EventClipboard::new(|| 0, |_| Ok(0)));
         let services = crate::AppServices::new(Wake::none(), clipboard, None, None, intake, FileWatch::new(Wake::none()).inline());

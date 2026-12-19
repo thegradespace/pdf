@@ -12,8 +12,17 @@ use craft::update::updater::{Action, Status};
 
 use crate::PdfCraftApp;
 
-/// Where every PdfCraft release is listed.
-pub const RELEASES_PAGE: &str = "https://github.com/storytold/pdfcraft/releases";
+/// Where Gradespace PDF's releases are listed.
+pub const RELEASES_PAGE: &str = "https://github.com/thegradespace/pdf/releases";
+
+/// Gradespace PDF: the answer to every update check. Upstream's updater would fetch upstream's
+/// release and replace this program with it, so the check is answered here and nothing is
+/// contacted. Gradespace's own update channel replaces this.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn gradespace_check() -> craft::update::updater::CheckSource {
+    let why = "This copy of Gradespace PDF does not update itself. New versions come from Gradespace.".to_string();
+    std::sync::Arc::new(move || Err(why.clone().into()))
+}
 
 impl PdfCraftApp {
     /// Whether the app asks for a newer release on its first frame (off until the desktop app turns it on).
@@ -129,5 +138,14 @@ impl PdfCraftApp {
             }
             _ => {}
         }
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod gradespace_updates {
+    #[test]
+    fn the_update_check_never_reaches_the_network_and_names_us() {
+        let error = super::gradespace_check()().err().map(|e| e.to_string()).unwrap_or_default();
+        assert!(error.contains("Gradespace PDF does not update itself"), "{error}");
     }
 }

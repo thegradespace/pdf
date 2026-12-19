@@ -61,7 +61,7 @@ mod window_placement;
 mod windows_manifest;
 
 /// Freedesktop app id: the `.desktop` file name and the hicolor icon name.
-const APP_ID: &str = "ai.storyteller.pdfcraft";
+const APP_ID: &str = "com.gradespace.pdf";
 const NIGHTLY_APP_ID: &str = "ai.storyteller.pdfcraft.nightly";
 
 /// The app icon (assets/app-icon/README.md). macOS gets the version on Apple's icon grid, with a
@@ -69,7 +69,7 @@ const NIGHTLY_APP_ID: &str = "ai.storyteller.pdfcraft.nightly";
 #[cfg(target_os = "macos")]
 const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/pdfcraft-1024.png");
 #[cfg(not(target_os = "macos"))]
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.pdfcraft.png");
+const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/com.gradespace.pdf.png");
 
 #[cfg(target_os = "macos")]
 const NIGHTLY_APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/pdfcraft-nightly-1024.png");
@@ -85,7 +85,7 @@ fn app_id() -> &'static str {
 }
 
 fn app_title() -> &'static str {
-    if is_nightly() { "PdfCraft Nightly" } else { "PdfCraft" }
+    if is_nightly() { "Gradespace PDF Nightly" } else { "Gradespace PDF" }
 }
 
 fn app_icon_png() -> &'static [u8] {
@@ -97,7 +97,7 @@ fn built_version() -> &'static str {
 }
 
 fn nightly_version_line() -> String {
-    format!("PdfCraft {} (nightly-v1)", built_version())
+    format!("Gradespace PDF {} (nightly-v1)", built_version())
 }
 
 fn initialize_nightly_process_identity() -> Result<(), String> {
@@ -109,17 +109,17 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 }
 
 fn report_launch_profile_error(error: &str) {
-    let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("PdfCraft launch profile: {error}\n"));
+    let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("Gradespace PDF launch profile: {error}\n"));
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(err) = initialize_nightly_process_identity() {
-            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("PdfCraft launch profile: {err}\n"));
+            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("Gradespace PDF launch profile: {err}\n"));
             return;
         }
         let _ = rfd::MessageDialog::new()
-            .set_title("PdfCraft Nightly")
+            .set_title("Gradespace PDF Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -161,13 +161,13 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
 const USAGE: &str = "\
 Usage: pdfcraft [options] [files…]
 
-Opens the files in the PdfCraft desktop app.
+Opens the files in the Gradespace PDF desktop app.
 
 Options:
   --two-paged                 open command-line PDFs in noncontinuous two-page view
-  --new-window                open a window of its own instead of passing the files to a running PdfCraft
+  --new-window                open a window of its own instead of passing the files to a running Gradespace PDF
   --create-images [images…]   put the images in one PDF and ask for the page DPI
-  --combine files…            add the files to the Combine files tab, of a running PdfCraft if there is one
+  --combine files…            add the files to the Combine files tab, of a running Gradespace PDF if there is one
   --control <PORT>            enable the UI control channel on 127.0.0.1:<PORT> (0: a free port)
   --control-token-file <FILE> the control channel's token, from FILE (or --control-token <TOKEN>)
   --page N, --zoom 150, --layout continuous, --theme dark, …
@@ -201,15 +201,19 @@ fn portable() -> bool {
 /// name once, so an upgrade keeps recent files, preferences and unsaved work. Best effort: a
 /// folder is left alone when the new one already exists or the move fails. A portable copy leaves
 /// the per-user folders alone.
+///
+/// Gradespace PDF: then copy (never move) the folders of the program this one is based on, once,
+/// so someone who used it keeps their preferences, recent files, digital IDs and unsaved work, and
+/// a copy of that program still installed keeps its own.
 fn migrate_legacy_folders() {
     if is_nightly() || portable() {
         return;
     }
-    let mut moves = vec![(eframe::storage_dir("PrintCraft"), eframe::storage_dir("PdfCraft"))];
+    let mut moves = vec![(eframe::storage_dir("PrintCraft"), eframe::storage_dir(PRODUCT_FOLDER))];
     // Recovery lives in the settings folder except on Windows, where it is under %LOCALAPPDATA%.
+    let local = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(std::path::PathBuf::from);
     if cfg!(windows) {
-        let local = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()).map(std::path::PathBuf::from);
-        moves.push((local.as_ref().map(|d| d.join("PrintCraft")), local.map(|d| d.join("PdfCraft"))));
+        moves.push((local.as_ref().map(|d| d.join("PrintCraft")), local.as_ref().map(|d| d.join(PRODUCT_FOLDER))));
     }
     for (old, new) in moves {
         let (Some(old), Some(new)) = (old, new) else { continue };
@@ -224,6 +228,48 @@ fn migrate_legacy_folders() {
             Err(e) => log::warn!("moving {} to {}: {e}", old.display(), new.display()),
         }
     }
+    // The settings store's folder (`~/.config`, `Application Support`, `%APPDATA%`), then eframe's.
+    let config = craft::settings::paths::Probe::default().platform_config_dir;
+    let mut copies = vec![
+        (config.as_ref().map(|d| d.join(UPSTREAM_FOLDER)), config.as_ref().map(|d| d.join(PRODUCT_FOLDER))),
+        (eframe::storage_dir(UPSTREAM_FOLDER), eframe::storage_dir(PRODUCT_FOLDER)),
+    ];
+    if cfg!(windows) {
+        copies.push((local.as_ref().map(|d| d.join(UPSTREAM_FOLDER)), local.as_ref().map(|d| d.join(PRODUCT_FOLDER))));
+    }
+    for (old, new) in copies {
+        let (Some(old), Some(new)) = (old, new) else { continue };
+        if old == new || !old.is_dir() || new.exists() {
+            continue;
+        }
+        match copy_folder(&old, &new) {
+            Ok(()) => log::info!("copied {} to {}", old.display(), new.display()),
+            Err(e) => log::warn!("copying {} to {}: {e}", old.display(), new.display()),
+        }
+    }
+}
+
+/// The per-user folder name of this program, and of the program it is based on.
+const PRODUCT_FOLDER: &str = "Gradespace PDF";
+const UPSTREAM_FOLDER: &str = "PdfCraft"; // brand-ok: the folder upstream's program keeps its data in
+
+/// Copy `from` into a new folder `to`: folders and plain files only (links, sockets and the like
+/// are skipped), and not the logs, which belong to the other program's runs.
+fn copy_folder(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let kind = entry.file_type()?;
+        let target = to.join(entry.file_name());
+        if kind.is_dir() {
+            if entry.file_name() != "logs" && entry.file_name() != "single-instance" {
+                copy_folder(&entry.path(), &target)?;
+            }
+        } else if kind.is_file() {
+            std::fs::copy(entry.path(), &target)?;
+        }
+    }
+    Ok(())
 }
 
 /// Some programs start the PDF reader with the path unquoted (`pdfcraft.exe P:\Docs\01 Contract.PDF`),
@@ -275,7 +321,7 @@ fn main() -> eframe::Result {
     let logger = craft::platform::logs::install(craft::platform::logs::LogNames::new("pdfcraft"));
     if let Some(value) = pdfcraft_platform::crypto_env::dropped() {
         let name = pdfcraft_platform::crypto_env::IA32CAP;
-        log::warn!("{name} was set to {value}; PdfCraft started again without it (aws-lc stops on a CPU feature the processor lacks)");
+        log::warn!("{name} was set to {value}; Gradespace PDF started again without it (aws-lc stops on a CPU feature the processor lacks)");
     }
     // Last-resort guard (app-agents.md rule 13): commands, edits, opens and saves catch panics and report
     // them; this hook logs every panic, caught or not, with a backtrace when RUST_BACKTRACE is set.
@@ -323,7 +369,7 @@ fn main() -> eframe::Result {
     } else if portable() {
         settings_dir()
     } else {
-        eframe::storage_dir("PdfCraft")
+        eframe::storage_dir(PRODUCT_FOLDER)
     };
     if let (Some(logger), Some(dir)) = (logger, data_dir) {
         match logger.attach_dir(&dir.join("logs")) {
@@ -350,7 +396,7 @@ fn main() -> eframe::Result {
         match nightly_session::Session::begin_with_health(launch_profile::current().root(), built_version(), option_env!("PDFCRAFT_BUILD_SHA")) {
             Ok((watch, unavailable)) => {
                 if unavailable {
-                    log::warn!("another PdfCraft Nightly holds this profile's session lease; this window keeps no health record");
+                    log::warn!("another Gradespace PDF Nightly holds this profile's session lease; this window keeps no health record");
                 }
                 let unclean = watch.as_ref().is_some_and(nightly_session::Session::previous_unclean);
                 (std::sync::Arc::new(std::sync::Mutex::new(watch)), unclean)
@@ -361,7 +407,7 @@ fn main() -> eframe::Result {
             }
         };
     if previous_unclean {
-        log::warn!("the previous PdfCraft Nightly ended without finishing its session record");
+        log::warn!("the previous Gradespace PDF Nightly ended without finishing its session record");
     }
     // Who draws the window frame: the platform and Preferences ▸ Use system title bar decide,
     // unless `PDFCRAFT_TITLEBAR` overrides them. The store is read here and opened again by the
@@ -524,7 +570,7 @@ fn native_options(integrated: bool, renderer: eframe::Renderer) -> eframe::Nativ
         .with_inner_size([1440.0, 920.0])
         .with_min_inner_size(pdfcraft_ui_egui::MIN_WINDOW_SIZE)
         .with_drag_and_drop(true)
-        // Wayland app id: matches packaging/linux/ai.storyteller.pdfcraft.desktop (or .nightly).
+        // Wayland app id: matches packaging/linux/com.gradespace.pdf.desktop (or .nightly).
         .with_app_id(app_id());
     // eframe replaces ICON_BIG with a system-sized icon on its first active frame.
     // An explicitly empty icon disables that setter (None selects eframe's default).
@@ -711,7 +757,8 @@ fn app_creator<'a>(
             window_placement::restore(window);
             set_taskbar_icon(window);
         }
-        app.set_startup_update_check(!is_nightly());
+        // Gradespace PDF: no check at start; the manual one is answered locally (`gradespace_check`).
+        app.set_startup_update_check(false);
         app.printer_source = Some(pdfcraft_ui_egui::system_printers());
         app.two_sided_source = Some(pdfcraft_ui_egui::system_two_sided());
         app.os_key_store_ids = cfg!(any(target_os = "macos", target_os = "windows"));
@@ -1068,8 +1115,8 @@ mod tests;
 #[cfg(test)]
 mod nightly_bootstrap_tests {
     use super::{
-        APP_ICON_PNG, APP_ID, app_icon_png, app_id, app_title, built_version, initialize_nightly_process_identity, is_nightly, nightly_version_line,
-        refusal_dialog,
+        APP_ICON_PNG, APP_ID, app_icon_png, app_id, app_title, built_version, copy_folder, initialize_nightly_process_identity, is_nightly,
+        nightly_version_line, refusal_dialog,
     };
     use crate::build_flavor::BuildFlavor;
 
@@ -1077,11 +1124,29 @@ mod nightly_bootstrap_tests {
     fn stable_defaults_and_nightly_version_line() {
         assert!(!is_nightly());
         assert_eq!(app_id(), APP_ID);
-        assert_eq!(app_title(), "PdfCraft");
+        assert_eq!(app_title(), "Gradespace PDF");
         assert_eq!(app_icon_png(), APP_ICON_PNG);
         assert!(!built_version().is_empty());
-        assert_eq!(nightly_version_line(), format!("PdfCraft {} (nightly-v1)", built_version()));
+        assert_eq!(nightly_version_line(), format!("Gradespace PDF {} (nightly-v1)", built_version()));
         assert!(initialize_nightly_process_identity().is_ok());
+    }
+
+    #[test]
+    fn the_upstream_folder_is_copied_without_its_logs_and_left_in_place() {
+        let base = std::env::temp_dir().join(format!("gs-copy-folder-{}", std::process::id()));
+        let (old, new) = (base.join("old"), base.join("new"));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(old.join("Digital IDs")).unwrap();
+        std::fs::create_dir_all(old.join("logs")).unwrap();
+        std::fs::write(old.join("app.ron"), b"settings").unwrap();
+        std::fs::write(old.join("Digital IDs").join("me.p12"), b"id").unwrap();
+        std::fs::write(old.join("logs").join("run.log"), b"log").unwrap();
+        copy_folder(&old, &new).unwrap();
+        assert_eq!(std::fs::read(new.join("app.ron")).unwrap(), b"settings");
+        assert_eq!(std::fs::read(new.join("Digital IDs").join("me.p12")).unwrap(), b"id");
+        assert!(!new.join("logs").exists());
+        assert!(old.join("app.ron").exists(), "the other program keeps its own folder");
+        let _ = std::fs::remove_dir_all(&base);
     }
 
     #[test]

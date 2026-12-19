@@ -101,7 +101,7 @@ pub fn services(clipboard: RecordingClipboard) -> AppServices {
 }
 
 fn app_info() -> AppInfo {
-    AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" }
+    AppInfo { id: "pdfcraft", name: "Gradespace PDF", version: "0" }
 }
 
 /// A host whose threads run its jobs and whose pickers answer Cancelled.
@@ -394,4 +394,26 @@ impl AppHarness for Harness<'_, PdfCraftApp> {
         let ctx = self.ctx.clone();
         self.state_mut().start_signing(&ctx, page, rect, field, certify);
     }
+}
+
+/// The light, standard-contrast tokens of the theme the app shows: Gradespace's, which is laid
+/// over the built-in graphite one at start-up.
+pub fn light_tokens() -> craft::theme::Tokens {
+    let theme = pdfcraft_ui_egui::brand::theme()
+        .unwrap_or_else(|| Arc::new(craft::theme::builtins().iter().find(|theme| theme.id.as_str() == "craft.graphite").unwrap().clone()));
+    let appearance = craft::theme::Appearance {
+        mode: craft::theme::Mode::Light,
+        contrast: craft::theme::Contrast::Standard,
+        size: Default::default(),
+        text_size: Default::default(),
+        reduced_motion: false,
+    };
+    craft::theme::resolve(&theme, appearance, None).tokens
+}
+
+/// Whether a pixel is the theme's status-bad red of a required field's border, or its
+/// antialiased edge over the field tint: within the same margins of that red as a solid stroke.
+pub fn is_required_red(p: image::Rgba<u8>) -> bool {
+    let [r, _, b, _] = light_tokens().color.status.bad.solid.0;
+    i16::from(p[0]) > i16::from(r) - 75 && i16::from(p[2]) < i16::from(b) + 51 && i16::from(p[0]) - i16::from(p[2]) > 80
 }

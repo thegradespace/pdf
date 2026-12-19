@@ -783,7 +783,8 @@ mod tests {
     #[test]
     fn cancelling_a_queued_optimization_stops_the_worker() {
         let jobs = Arc::new(craft::host::ManualJobs::new());
-        let host = craft::host::Host::builder(craft::host::AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" }).jobs(jobs.clone()).build();
+        let host =
+            craft::host::Host::builder(craft::host::AppInfo { id: "pdfcraft", name: "Gradespace PDF", version: "0" }).jobs(jobs.clone()).build();
         let mut app = PdfCraftApp::for_unit_tests_on(Arc::new(host));
         let ctx = egui::Context::default();
         app.open_bytes(&ctx, "notes.txt", None, b"hello".to_vec()).unwrap();
@@ -806,7 +807,7 @@ mod tests {
         let mut h = Harness::builder().with_size(egui::vec2(1200.0, 800.0)).build_eframe(move |cc| {
             crate::PdfCraftApp::install_runtime(&cc.egui_ctx);
             {
-                let host = craft::host::Host::builder(craft::host::AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" })
+                let host = craft::host::Host::builder(craft::host::AppInfo { id: "pdfcraft", name: "Gradespace PDF", version: "0" })
                     .jobs(host_jobs.clone())
                     .build();
                 let mut app = PdfCraftApp::for_unit_tests_on(Arc::new(host));

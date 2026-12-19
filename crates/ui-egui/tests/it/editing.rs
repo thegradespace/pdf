@@ -3404,7 +3404,7 @@ fn source_font_fixture_with_text(body: &str) -> Vec<u8> {
         "<< /Type /Font /Subtype /Type1 /BaseFont /Times-BoldItalic >>".into(),
         "<< /Type /Page /Parent 2 0 R /Contents 7 0 R /Resources << /Font << /F1 3 0 R /F2 5 0 R >> >> >>".into(),
         "<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Oblique >>".into(),
-        "<< /Producer (PdfCraft) >>".into(),
+        "<< /Producer (Gradespace PDF) >>".into(),
         format!("<< /Length {} >>\nstream\n{body}\nendstream", body.len()),
     ];
     let mut out = b"%PDF-1.7\n".to_vec();
@@ -3976,15 +3976,7 @@ fn a_paragraph_editor_opens_at_full_opacity() {
     h.drag_at(top.center());
     h.run_steps(1);
     h.drop_at(top.center());
-    let theme = craft::theme::builtins().iter().find(|theme| theme.id.as_str() == "craft.graphite").unwrap();
-    let appearance = craft::theme::Appearance {
-        mode: craft::theme::Mode::Light,
-        contrast: craft::theme::Contrast::Standard,
-        size: Default::default(),
-        text_size: Default::default(),
-        reduced_motion: false,
-    };
-    let [r, g, b, a] = craft::theme::resolve(theme, appearance, None).tokens.color.overlay.line.0;
+    let [r, g, b, a] = crate::support::light_tokens().color.overlay.line.0;
     assert_eq!(a, 255, "the theme's outline is opaque");
     let accent = egui::Color32::from_rgba_unmultiplied(r, g, b, a);
     for frame in 0..8 {

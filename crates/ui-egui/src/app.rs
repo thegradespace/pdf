@@ -76,10 +76,9 @@ impl AppServices {
         #[cfg(not(target_arch = "wasm32"))]
         let updater = {
             let updater = craft::update::updater::Updater::new(&UPDATE_APP, pdfcraft_engine::build_info::version().to_string());
-            match update_source {
-                Some(source) => updater.with_source(source),
-                None => updater,
-            }
+            // Gradespace PDF: without a source of its own the check is answered here, never by
+            // upstream's releases (see `updates::gradespace_check`).
+            updater.with_source(update_source.unwrap_or_else(crate::platform::updates::gradespace_check))
         };
         Self {
             wake,
@@ -143,7 +142,7 @@ impl PdfCraftApp {
         let mark = if dirty { " •" } else { "" };
         let titled = |name: Option<String>| {
             name.or_else(|| self.combine_showing().then(|| tl!("Combine files").to_owned()))
-                .map_or_else(|| "PdfCraft".to_owned(), |name| format!("{name}{mark} — PdfCraft"))
+                .map_or_else(|| "Gradespace PDF".to_owned(), |name| format!("{name}{mark} — Gradespace PDF"))
         };
         let title = titled(front.and_then(|i| crate::canvas::tab_label(self, i)));
         // The web page's title is what an embedding host reads to tell which file opened, so it
@@ -573,6 +572,10 @@ impl PdfCraftApp {
             .scale(Scale::new(crate::ui_scale::zoom(self.ui_scale, system, native)));
         if let Ok(theme) = craft::theme::ThemeId::parse("craft.graphite") {
             root.set_theme(theme);
+        }
+        // Gradespace PDF: the Gradespace colours and shapes, in light and dark (`brand::theme`).
+        if let Some(theme) = crate::brand::theme() {
+            root = root.library_theme(theme);
         }
         root.sizes = Arc::clone(sizes);
         // Every parameter dialog lays out as a document dialog: inline captions, shaded groups, buttons across the foot.

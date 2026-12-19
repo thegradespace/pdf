@@ -111,10 +111,14 @@ fn remote_document_paths_to_other_computers_and_devices_are_refused() {
 }
 
 #[test]
-fn urls_follow_the_artcraft_scheme() {
-    assert_eq!(super::APP_PAGE, format!("{}/apps/{}", super::WEBSITE, super::APP));
-    assert_eq!(super::GITHUB, format!("https://github.com/storytold/{}", super::APP));
+fn urls_are_gradespaces_and_name_upstream_only_as_the_origin() {
+    // Gradespace PDF: our repository, not upstream's (whose scheme was getartcraft.com/apps/{APP}
+    // and github.com/storytold/{APP}); upstream's repository only as where the program comes from.
+    assert_eq!(super::GITHUB, "https://github.com/thegradespace/pdf");
+    assert_eq!(super::ISSUES, format!("{}/issues", super::GITHUB));
+    assert_eq!(super::UPSTREAM, format!("https://github.com/storytold/{}", super::APP));
     for l in super::LINKS {
+        assert!(!l.url.contains("getartcraft") && !l.url.contains("discord") && !l.url.contains("storytold"), "{}", l.url);
         assert!(l.url.starts_with("https://"), "{}", l.url);
         assert!(crate::commands::command(l.command).is_some(), "{} is a registered command", l.command);
     }
