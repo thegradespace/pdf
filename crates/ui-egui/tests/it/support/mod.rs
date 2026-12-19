@@ -422,3 +422,10 @@ pub fn is_required_red(p: image::Rgba<u8>) -> bool {
     let [r, _, b, _] = light_tokens().color.status.bad.solid.0;
     i16::from(p[0]) > i16::from(r) - 75 && i16::from(p[2]) < i16::from(b) + 51 && i16::from(p[0]) - i16::from(p[2]) > 80
 }
+
+/// Shows the Preferences page titled `page`: its entry in the window's page list.
+pub fn preferences_page(h: &mut Harness<'_, PdfCraftApp>, page: &str) {
+    use egui_kittest::kittest::Queryable as _;
+    h.get_by_role_and_label(egui::accesskit::Role::ListItem, page).click();
+    h.run_steps(3);
+}

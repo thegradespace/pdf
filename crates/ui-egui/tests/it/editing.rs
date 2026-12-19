@@ -2947,9 +2947,10 @@ fn the_security_notice_can_be_turned_off_for_good() {
     // Back on from Preferences.
     assert!(h.execute("app.preferences"));
     h.run_steps(2);
-    h.get_by_role_and_label(Role::CheckBox, "Show a notice when a document is secured").scroll_to_me();
+    // An on/off row is a switch.
+    h.get_by_role_and_label(Role::Switch, "Show a notice when a document is secured").scroll_to_me();
     h.run_steps(4);
-    h.get_by_role_and_label(Role::CheckBox, "Show a notice when a document is secured").click();
+    h.get_by_role_and_label(Role::Switch, "Show a notice when a document is secured").click();
     h.run_steps(2);
     assert!(h.state().show_secured_notice);
     h.key_press(Key::Escape);

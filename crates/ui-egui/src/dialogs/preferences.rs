@@ -8,17 +8,21 @@ use craft::theme::selection::MotionChoice;
 use craft::theme::variant::Tone;
 use craft::theme_store::SelectionChange;
 use craft::theme_store::ui::AppearancePage;
-use craft::ui::contract::{Bind, Entry, SaveKey, Show as _};
+use craft::ui::contract::{Bind, Entry, Props as _, SaveKey, Show as _, ShowContainer as _};
+use craft::ui::dialog::Dialog;
 use craft::ui::dialog::DialogHost;
 use craft::ui::notices::{Notice, NoticeLayout};
 use craft::ui::patterns::preferences::{
-    GroupSpec, PageSpec, PrefValue, PreferencesDraft, PreferencesLayout, PreferencesMode, PreferencesModel, PreferencesState, PreferencesWindow,
-    RowKind, RowSpec,
+    GroupSpec, PageSpec, PrefValue, PreferencesDraft, PreferencesModel, PreferencesState, PreferencesWords, RowKind, RowSpec,
 };
 use craft::ui::runtime::env::Label;
+use craft::ui::runtime::requests::ColorRequest;
+use craft::ui::runtime::words::CommonWords;
+use craft::ui::sections::{DialogRole, FooterButton};
 use craft::ui::text::TextField;
 use craft::window::policy::TitleBarPref;
 use egui::Ui;
+use std::cell::RefCell;
 
 use crate::PdfCraftApp;
 use crate::canvas::{Fit, PageDisplay, ViewDefaults};
@@ -206,23 +210,21 @@ impl PdfCraftApp {
     }
 
     /// Shows the Preferences window for this pass while it is open, and closes it when answered.
+    ///
+    /// The window is the framework's preferences window as PdfCraft used it (live, Escape keeps the typing, its own OS
+    /// window where there are any, place and size remembered), with the body drawn as settings in cards ([`cards`]):
+    /// the page list beside the page shown. Each change applies in the pass it lands in.
     pub(crate) fn show_preferences(&mut self, ui: &mut Ui) {
         let Some(mut session) = self.preferences.take() else {
             return;
         };
         let PreferencesSession { state, draft, selection, host, answers } = &mut session;
         let ctx = ui.ctx().clone();
-        let output = {
+        let (closed, pick_color) = {
             let mut prefs = Prefs::new(self, draft, selection, host, answers, &ctx);
-            PreferencesWindow::new(Bind::bound(state))
-                .mode(PreferencesMode::Live)
-                .layout(PreferencesLayout::Cards)
-                // Production applies each row as it changes, and Escape closes the window with the typing kept.
-                .escape_keeps_typing()
-                .remember(SaveKey::new("pdfcraft.preferences"))
-                .show(ui, &mut prefs)
+            preferences_window(ui, state, &mut prefs)
         };
-        if let Some(request) = output.pick_color {
+        if let Some(request) = pick_color {
             let answers = Arc::clone(answers);
             let key = request.key.clone();
             self.open_colour_picker(PickerHost::Window(host), request, move |_, _, colour| {
@@ -231,11 +233,97 @@ impl PdfCraftApp {
                 }
             });
         }
-        if output.closed.is_none() {
+        if !closed {
             self.preferences = Some(session);
         }
     }
 }
+
+/// The size the window opens at: room for the page list and a page of cards.
+const WINDOW_SIZE: egui::Vec2 = egui::vec2(980.0, 720.0);
+/// The least size the window may be resized to.
+const WINDOW_MIN_SIZE: egui::Vec2 = egui::vec2(720.0, 420.0);
+
+/// One pass of the window over `prefs`: whether it was answered this pass, and the colour row whose swatch was pressed.
+fn preferences_window(ui: &mut Ui, state: &mut PreferencesState, prefs: &mut Prefs<'_>) -> (bool, Option<ColorRequest>) {
+    let env = craft::ui::runtime::env::Env::of(ui);
+    let words = env.words::<PreferencesWords>();
+    let common = env.words::<CommonWords>();
+    let nested = prefs.nested_open();
+    let can_ok = prefs.can_ok() && !nested;
+    let mut ok = FooterButton::new(common.ok.clone(), DialogRole::Accept).enabled(can_ok);
+    if !can_ok {
+        ok = ok.disabled_reason(words.cannot_ok.clone());
+    }
+    let error: RefCell<Option<String>> = RefCell::new(state.error.clone());
+    let mut open = true;
+    let mut pick_color = None;
+    let shown = Dialog::new(words.title.clone())
+        .collection_body()
+        .resizable(true)
+        .overlay(|overlay| overlay.size(WINDOW_SIZE).min_size(WINDOW_MIN_SIZE))
+        .close_on_enter(can_ok)
+        .escape_keeps_typing(true)
+        .viewport()
+        .remember(SaveKey::new("pdfcraft.preferences.cards"))
+        .footer(|ui, _| {
+            if let Some(message) = error.borrow().clone() {
+                Notice::new(Tone::Bad, Label::from(message)).layout(NoticeLayout::Inline).show(ui);
+            }
+        })
+        .opened(Bind::bound(&mut open))
+        .enabled(!nested)
+        .buttons(vec![ok])
+        .show(ui, |ui, _| {
+            pick_color = cards::show(ui, state, prefs);
+            prefs.nested(ui);
+            // Live: every change applies at once; a refused one keeps its message until the next edit.
+            if prefs.differs() {
+                match prefs.apply() {
+                    Ok(()) => state.error = None,
+                    Err(message) => state.error = Some(message),
+                }
+            }
+            *error.borrow_mut() = state.error.clone();
+        });
+    let closed = shown.output.closed.is_some() && !nested;
+    (closed, pick_color)
+}
+
+impl cards::CardsHost for Prefs<'_> {
+    fn page_icon(&self, id: &str) -> &'static str {
+        match id {
+            "general" => "settings",
+            "appearance" => "appearance",
+            "documents" => "file-text",
+            "comment" => "message-square-text",
+            "fill" => "signature",
+            "javascript" => "code-xml",
+            _ => "settings",
+        }
+    }
+
+    fn page_description(&self, id: &str) -> Option<&'static str> {
+        Some(match id {
+            "general" => tl!("Language, interface size, panels and what happens when Gradespace PDF starts."),
+            "appearance" => tl!("The theme, reading colours and how pages are drawn."),
+            "documents" => tl!("How documents open: the workspace, page layout, zoom and scrolling."),
+            "comment" => tl!("The name on your comments and how highlights behave."),
+            "fill" => tl!("Signing, flattening and the date format for Fill & Sign."),
+            "javascript" => tl!("Scripts inside PDF documents."),
+            _ => return None,
+        })
+    }
+
+    fn custom_look(&self, key: &str) -> cards::RowLook {
+        match key {
+            "fill.date_pattern" => cards::RowLook::Block,
+            _ => cards::RowLook::Inline,
+        }
+    }
+}
+
+mod cards;
 
 /// Strings the pages borrow, built once per pass from the app and the draft.
 struct Texts {
