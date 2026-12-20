@@ -49,8 +49,7 @@ fn query_stamp(query: &str) -> u64 {
 /// One tool's tile: its icon and name, then the `items` the search found it by or, when there are
 /// none, its availability (a planned tool is dimmed with its milestone).
 fn tile(g: &'static ToolGroup, items: &[&'static str]) -> Tile<'static> {
-    let mut tile = Tile::new(tl!(g.label).to_owned())
-        .icon(IconSpec::svg(crate::icons::id(g.icon)));
+    let mut tile = Tile::new(tl!(g.label).to_owned()).icon(IconSpec::svg(crate::icons::id(g.icon)));
     // What found the tool, or else whether it works today.
     let note = if items.is_empty() {
         match g.availability {

@@ -110,14 +110,14 @@ impl StackDialog for PinTools {
                         let button = if on { tl!("Pinned") } else { tl!("Pin") };
                         let at = *key;
                         let pressed = &pressed;
-                        ListRow::new(row.label.clone())
-                            .icon(IconSpec::svg(crate::icons::id(row.icon)))
-                            .detail(row.detail.clone())
-                            .trailing_field(ToggleButton::new(button, Bind::given(on)), move |out| {
+                        ListRow::new(row.label.clone()).icon(IconSpec::svg(crate::icons::id(row.icon))).detail(row.detail.clone()).trailing_field(
+                            ToggleButton::new(button, Bind::given(on)),
+                            move |out| {
                                 if out.events.committed().is_some() {
                                     pressed.set(Some(at));
                                 }
-                            })
+                            },
+                        )
                     });
             });
         });
