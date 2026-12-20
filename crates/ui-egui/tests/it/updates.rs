@@ -115,15 +115,16 @@ fn a_newer_release_is_offered_for_download() {
     assert!(!update_dialog_open(&h), "Escape closes the dialog");
 }
 
-/// The desktop app's start, with `settings` applied, and the count of what the source was asked.
-fn started_with(settings: &'static str) -> (Harness<'static, PdfCraftApp>, Arc<AtomicUsize>) {
+/// The desktop app's start, with `settings` applied and the check at start asked for when `ask`, and the count of
+/// what the source was asked.
+fn started_with(ask: bool, settings: &'static str) -> (Harness<'static, PdfCraftApp>, Arc<AtomicUsize>) {
     let calls = Arc::new(AtomicUsize::new(0));
     let source = counting_source(&calls);
     let h = Harness::builder().with_size(egui::vec2(1200.0, 800.0)).build_eframe(move |cc| {
         crate::support::install_runtime(&cc.egui_ctx);
         {
             let mut app = app_asking(source);
-            app.set_startup_update_check(true);
+            app.set_startup_update_check(ask);
             app.apply_settings(&import_json(settings).0);
             app
         }
@@ -141,30 +142,18 @@ fn run_until_asked(h: &mut Harness<'static, PdfCraftApp>, calls: &AtomicUsize, t
     }
 }
 
-/// Whether the settings the app would save have the check at start on; an app that saved no value
-/// has the default, which is on.
-fn check_at_start_saved(app: &PdfCraftApp) -> bool {
-    app.settings_snapshot().layout.update_check_at_start.unwrap_or(true)
-}
-
 #[test]
-fn the_preference_keeps_the_check_at_start_from_reaching_the_network() {
-    let calls = Arc::new(AtomicUsize::new(0));
-    assert!(check_at_start_saved(&app_asking(counting_source(&calls))), "on by default");
-
-    // The same start with the preference left on does ask, so a count of none below means
-    // the preference held the check back and not that it hadn't run yet.
-    let (mut h, calls) = started_with("{}");
+fn only_the_host_decides_the_check_at_start() {
+    // Asked for, the app asks at start, so a count of none below means nothing asked and not that it hadn't
+    // run yet.
+    let (mut h, calls) = started_with(true, "{}");
     run_until_asked(&mut h, &calls, std::time::Duration::from_secs(30));
-    assert_eq!(calls.load(SeqCst), 1, "on, the app asks at start");
+    assert_eq!(calls.load(SeqCst), 1, "asked for, the app asks at start");
 
-    let (mut h, calls) = started_with(r#"{"update_check_at_start": false}"#);
+    // Gradespace PDF's start: nothing reaches the network.
+    let (mut h, calls) = started_with(false, "{}");
     run_until_asked(&mut h, &calls, std::time::Duration::from_millis(500));
     assert_eq!(calls.load(SeqCst), 0, "nothing is asked at start");
-
-    let mut restarted = app_asking(source(Ok(None)));
-    restarted.apply_settings(&h.state().settings_snapshot());
-    assert!(!check_at_start_saved(&restarted), "the choice is kept");
 
     // Help ▸ Check for updates still asks.
     assert!(h.execute("help.check_updates"));
@@ -174,11 +163,19 @@ fn the_preference_keeps_the_check_at_start_from_reaching_the_network() {
 }
 
 #[test]
-fn settings_from_the_old_opt_in_leave_the_check_at_start_on() {
-    let mut app = app_asking(source(Ok(None)));
-    app.apply_settings(&import_json(r#"{"check_updates_at_start": false}"#).0);
-    assert!(check_at_start_saved(&app), "a key of the removed option decides nothing");
-    assert_ne!(app.settings_snapshot().layout.update_check_at_start, Some(false));
+fn settings_from_the_removed_switch_still_load() {
+    // Settings saved while Options had the switch, and those of the older opt-in, load and decide nothing.
+    for old in [r#"{"update_check_at_start": false}"#, r#"{"update_check_at_start": true}"#, r#"{"check_updates_at_start": false}"#] {
+        let (mut h, calls) = started_with(true, old);
+        run_until_asked(&mut h, &calls, std::time::Duration::from_secs(30));
+        assert_eq!(calls.load(SeqCst), 1, "{old}: the old key does not hold the check back");
+        let (mut h, calls) = started_with(false, old);
+        run_until_asked(&mut h, &calls, std::time::Duration::from_millis(300));
+        assert_eq!(calls.load(SeqCst), 0, "{old}: the old key does not start a check");
+    }
+    let (settings, errors) = import_json(r#"{"update_check_at_start": false, "reload_changed_files": false}"#);
+    assert!(errors.is_empty(), "the old key is no error: {errors:?}");
+    assert_eq!(settings.layout.reload_changed_files, Some(false), "the rest of the file still loads");
 }
 
 /// An app with an unsaved change to a form in a new temporary folder, which Save writes without

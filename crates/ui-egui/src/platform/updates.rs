@@ -64,8 +64,8 @@ impl PdfCraftApp {
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn update_logic(&mut self, ctx: &egui::Context) {
         self.updater.tick(ctx);
-        // Settled on the first frame: a preference turned on later waits for the next start.
-        if std::mem::take(&mut self.startup_check) && self.update_check_at_start {
+        // Asked for by the host (Gradespace PDF never asks: see `set_startup_update_check`).
+        if std::mem::take(&mut self.startup_check) {
             self.updater.check_at_start();
         }
         // Answer any closed check-result dialog before `show_update_check`, so dismissing or
