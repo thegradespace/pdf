@@ -4,7 +4,7 @@
 
 Every asset PdfCraft includes, bundles or uses to build its published material, with its author, source and licence. The policy is in [AGENTS.md](AGENTS.md) §1. The machine-readable list, with the SHA-256 of every asset, is [ATTRIBUTION.toml](ATTRIBUTION.toml). Licence texts are kept beside the assets and summarised in [NOTICE](NOTICE).
 
-## In this repository (308)
+## In this repository (312)
 
 | Asset | Title | Author | Licence | Source | Used for |
 |---|---|---|---|---|---|
@@ -316,6 +316,10 @@ Every asset PdfCraft includes, bundles or uses to build its published material, 
 | `crates/ui-egui/icons/wrench.svg` | Phosphor icon "wrench" (adapted to soft duotone as "wrench") | Phosphor Icons (Helena Zhang, Tobias Fried) | MIT | https://github.com/phosphor-icons/core (2.1.1, assets/duotone/wrench-duotone.svg), adapted by Gradespace Ltd in scripts/gs-ui-icons.py: wrench | UI icon, embedded via crates/ui-egui/src/icons.rs |
 | `crates/ui-egui/icons/zoom_in.svg` | Phosphor icon "magnifying-glass-plus" (adapted to soft duotone as "zoom_in") | Phosphor Icons (Helena Zhang, Tobias Fried) | MIT | https://github.com/phosphor-icons/core (2.1.1, assets/duotone/magnifying-glass-plus-duotone.svg), adapted by Gradespace Ltd in scripts/gs-ui-icons.py: magnifying-glass-plus | UI icon, embedded via crates/ui-egui/src/icons.rs |
 | `crates/ui-egui/icons/zoom_out.svg` | Phosphor icon "magnifying-glass-minus" (adapted to soft duotone as "zoom_out") | Phosphor Icons (Helena Zhang, Tobias Fried) | MIT | https://github.com/phosphor-icons/core (2.1.1, assets/duotone/magnifying-glass-minus-duotone.svg), adapted by Gradespace Ltd in scripts/gs-ui-icons.py: magnifying-glass-minus | UI icon, embedded via crates/ui-egui/src/icons.rs |
+| `assets/fonts/brand/Figtree-Regular.ttf` | Figtree Regular | The Figtree Project Authors (Erik Kennedy) | OFL-1.1 | https://github.com/google/fonts/tree/main/ofl/figtree | UI font, embedded in the app: menus, ribbon and panes |
+| `assets/fonts/brand/Figtree-Medium.ttf` | Figtree Medium | The Figtree Project Authors (Erik Kennedy) | OFL-1.1 | https://github.com/google/fonts/tree/main/ofl/figtree | UI font, embedded in the app: medium weight |
+| `assets/fonts/brand/Figtree-SemiBold.ttf` | Figtree SemiBold | The Figtree Project Authors (Erik Kennedy) | OFL-1.1 | https://github.com/google/fonts/tree/main/ofl/figtree | UI font, embedded in the app: bold labels and heading fallback |
+| `assets/fonts/brand/Jost-SemiBold.ttf` | Jost SemiBold | The Jost Project Authors (Owen Earl, indestructible type*) | OFL-1.1 | https://github.com/google/fonts/tree/main/ofl/jost | UI font, embedded in the app: page titles |
 
 ## Compiled in through dependencies (24)
 

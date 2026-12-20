@@ -64,11 +64,19 @@ pub fn ui_fonts(lang: Lang) -> UiFonts<'static> {
     emoji.monochrome = noto_emoji();
     let fonts = UiFonts::new(&SCRIPTS)
         .app_face("JetBrainsMono", own_face(platform, "JetBrainsMono", JETBRAINS_MONO), std::slice::from_ref(&monospace))
+        // Gradespace's interface face, Figtree, ahead of Inter in each weight: Figtree draws Latin, Inter behind it
+        // Cyrillic and Greek. Jost SemiBold leads the heading family page titles draw in.
+        .app_face("Figtree", own_face(platform, "Figtree", FIGTREE_REGULAR), std::slice::from_ref(&proportional))
         .app_face("Inter", own_face(platform, "Inter", pdfcraft_fonts::INTER_REGULAR), &[proportional.clone(), monospace.clone()])
+        .app_face("Figtree-Medium", own_face(platform, "Figtree-Medium", FIGTREE_MEDIUM), std::slice::from_ref(&medium))
         .app_face("Inter-Medium", own_face(platform, "Inter-Medium", INTER_MEDIUM), std::slice::from_ref(&medium))
+        .app_face("Figtree-SemiBold", own_face(platform, "Figtree-SemiBold", FIGTREE_SEMIBOLD), std::slice::from_ref(&semibold))
         .app_face("Inter-SemiBold", own_face(platform, "Inter-SemiBold", INTER_SEMIBOLD), std::slice::from_ref(&semibold))
+        .app_face("Jost-SemiBold", own_face(platform, "Jost-SemiBold", JOST_SEMIBOLD), &[FontRef::named(HEADING)])
+        .app_face("Figtree-SemiBold", own_face(platform, "Figtree-SemiBold", FIGTREE_SEMIBOLD), &[FontRef::named(HEADING)])
         .family(Family::named(MEDIUM).weight(500))
         .family(Family::named(SEMIBOLD).weight(600))
+        .family(Family::named(HEADING).weight(600))
         // As production's default fonts, with no system face: Hack draws the triangles and arrows (▸, ⇧) that
         // Inter and JetBrains Mono lack in every family, the weighted ones included, and Noto Emoji the check mark
         // and other text symbols.
@@ -85,6 +93,22 @@ pub fn ui_fonts(lang: Lang) -> UiFonts<'static> {
     if system_fonts_off { fonts.on_demand(Arc::new(NoCandidates)) } else { fonts.on_demand(Arc::new(SystemCandidates)) }
 }
 
+/// The family Gradespace page titles draw in ([`display`]).
+pub const HEADING: &str = "heading";
+
+/// A page title in the display role's size, in Jost ([`HEADING`]) and the theme's text colour.
+pub fn display(ui: &mut egui::Ui, text: &str) -> egui::Response {
+    let env = craft::ui::runtime::env::Env::of(ui);
+    let size = env.tokens.typography.get(craft::theme::TypeRole::Display).size;
+    let ink = craft::ui::style::rgba_color(env.tokens.color.text.normal);
+    ui.label(egui::RichText::new(text).font(egui::FontId::new(size, egui::FontFamily::Name(HEADING.into()))).color(ink))
+}
+
+// The Gradespace faces (SIL Open Font License, `assets/fonts/brand/OFL-*.txt`).
+const FIGTREE_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/brand/Figtree-Regular.ttf");
+const FIGTREE_MEDIUM: &[u8] = include_bytes!("../../../assets/fonts/brand/Figtree-Medium.ttf");
+const FIGTREE_SEMIBOLD: &[u8] = include_bytes!("../../../assets/fonts/brand/Figtree-SemiBold.ttf");
+const JOST_SEMIBOLD: &[u8] = include_bytes!("../../../assets/fonts/brand/Jost-SemiBold.ttf");
 const INTER_MEDIUM: &[u8] = include_bytes!("../../../assets/fonts/Inter-Medium.ttf");
 const INTER_SEMIBOLD: &[u8] = include_bytes!("../../../assets/fonts/Inter-SemiBold.ttf");
 const JETBRAINS_MONO: &[u8] = include_bytes!("../../../assets/fonts/JetBrainsMono-Regular.ttf");

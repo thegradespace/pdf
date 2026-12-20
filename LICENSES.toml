@@ -16,7 +16,7 @@ sha256 = "cd7032ea33b71427f188e34ffb4aee9d6868a57fd196037c5c8b2be03a2a0352"
 [[document]]
 source = "NOTICE"
 destination = "NOTICE"
-sha256 = "c0cd7347f4c596dc01ac7fdc4aca323b6ba97385eb399bc5dd40e460bacf247d"
+sha256 = "fa2e3c2bfbd006e2b7cd6be4ac4bbad664760ba095606ecebe85c444e835d4e6"
 
 [[document]]
 source = "vendor/edit-session/LICENSE-MIT"
@@ -54,6 +54,16 @@ sha256 = "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
 source = "assets/fonts/OFL-JetBrainsMono.txt"
 destination = "assets/fonts/OFL-JetBrainsMono.txt"
 sha256 = "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697"
+
+[[document]]
+source = "assets/fonts/brand/OFL-Figtree.txt"
+destination = "assets/fonts/brand/OFL-Figtree.txt"
+sha256 = "140d37233e7f3ce7313798befa9600893bcceaf41a55fa0fa5ad52f7f657a268"
+
+[[document]]
+source = "assets/fonts/brand/OFL-Jost.txt"
+destination = "assets/fonts/brand/OFL-Jost.txt"
+sha256 = "1af3438a4d5f0ed2bdbc5751a5a67ebf6d537334161184b7fbb68503ef0ea0c5"
 
 [[document]]
 source = "assets/icons/LICENSE-freehand-highlighter.txt"
@@ -298,3 +308,8 @@ crate = "craft-prc"
 path = "src/acof/table.rs"
 licence = "MIT"
 documents = ["licenses/prc-rs-LICENSE.txt"]
+
+[[document]]
+source = "crates/ui-egui/icons/LICENSE-phosphor.txt"
+destination = "crates/ui-egui/icons/LICENSE-phosphor.txt"
+sha256 = "b5b1f1da112d18ea2147decfd48ddc1bf2b5aeb6c265381579340e95b15a2bb2"

@@ -403,7 +403,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
             {
                 asked.borrow_mut().push(Asked::Back);
             }
-            let _ = Text::new(greeting().to_string()).role(TypeRole::Display).show(ui);
+            let _ = crate::fonts::display(ui, greeting());
             if let Some(last) = recent.first() {
                 carry_on(ui, last, ages.first().cloned().flatten(), &asked);
             }

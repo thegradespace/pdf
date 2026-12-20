@@ -137,3 +137,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Interface fonts: Figtree and Jost
+---------------------------------
+The interface uses Figtree (The Figtree Project Authors) and Jost (The Jost
+Project Authors), both under the SIL Open Font License 1.1, from
+https://github.com/google/fonts. The fonts and their licence texts are in
+assets/fonts/brand/.
