@@ -11,10 +11,8 @@ use craft::ui::contract::{ActivateOn, Bind, CollectionEvent, Props as _, SelectM
 use craft::ui::primitives::IconSpec;
 use craft::ui::runtime::focus::FocusRequest;
 use craft::ui::sections::{HeaderCommand, Panel};
-use craft::ui::style::DataColor;
 use craft::ui::text::TextField;
 use craft::ui::tile_grid::{BadgeKind, BadgeSlot, Tile, TileBadge, TileGrid, TileGroup};
-use egui::Color32;
 use pdfcraft_engine::catalog::{self, Availability, TOOL_CATEGORIES, ToolGroup};
 
 use super::tools::Rows;
@@ -52,8 +50,7 @@ fn query_stamp(query: &str) -> u64 {
 /// none, its availability (a planned tool is dimmed with its milestone).
 fn tile(g: &'static ToolGroup, items: &[&'static str]) -> Tile<'static> {
     let mut tile = Tile::new(tl!(g.label).to_owned())
-        .icon(IconSpec::svg(crate::icons::id(g.icon)))
-        .hue(DataColor::new(Color32::from_rgb(g.hue[0], g.hue[1], g.hue[2])));
+        .icon(IconSpec::svg(crate::icons::id(g.icon)));
     // What found the tool, or else whether it works today.
     let note = if items.is_empty() {
         match g.availability {

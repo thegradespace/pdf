@@ -25,7 +25,7 @@ use craft::ui::primitives::IconSpec;
 use craft::ui::runtime::env::Env;
 use craft::ui::sections::{HeaderStrength, Section, TitleRow};
 use craft::ui::shell::{StartAction, StartPlace, StartScreen};
-use craft::ui::style::{DataColor, SurfaceKind, rgba_color};
+use craft::ui::style::{SurfaceKind, rgba_color};
 use craft::ui::tile_grid::{CaptionPlace, GridZoom, Tile, TileGrid, TilePartEvent};
 use pdfcraft_engine::catalog::{self, ToolGroup};
 
@@ -105,8 +105,7 @@ impl ItemSource<usize> for Tools {
 
 /// The tile of tool group `g`; `unpinnable` adds the hover action that takes it off Home.
 fn tool_tile(g: &'static ToolGroup, unpinnable: bool) -> Tile<'static> {
-    let hue = DataColor::new(egui::Color32::from_rgb(g.hue[0], g.hue[1], g.hue[2]));
-    let tile = Tile::new(tl!(g.label).to_string()).icon(crate::icons::id(g.icon)).hue(hue);
+    let tile = Tile::new(tl!(g.label).to_string()).icon(crate::icons::id(g.icon));
     if unpinnable { tile.action(crate::icons::id("close"), CommandRef::new("home.unpin_tool")) } else { tile }
 }
 

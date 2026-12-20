@@ -11,10 +11,8 @@ use craft::ui::contract::{
 };
 use craft::ui::display::Badge;
 use craft::ui::layout_components::Stack;
-use craft::ui::list::{HueTarget, List, ListRow, RowEvent, RowInk, TrailingFace, TrailingPart};
+use craft::ui::list::{List, ListRow, RowEvent, RowInk, TrailingFace, TrailingPart};
 use craft::ui::primitives::IconSpec;
-use craft::ui::style::DataColor;
-use egui::Color32;
 
 use super::edit::{actions_menu, edit_panel, stamp_palette};
 use super::{Availability, LeftPanel, PdfCraftApp, TOOL_GROUPS, ToolGroup, ToolItem, catalog};
@@ -48,11 +46,6 @@ impl DisplayOrder<usize> for Rows {
 
 impl ItemSource<usize> for Rows {}
 
-/// The colour a tool's data gives its icon.
-pub(super) fn data_hue(g: &ToolGroup) -> DataColor {
-    DataColor::new(Color32::from_rgb(g.hue[0], g.hue[1], g.hue[2]))
-}
-
 /// One line of text in the body: a section heading, or a quiet note. It takes its line's height, so the controls
 /// and the list after it keep the panel's room.
 pub(super) fn caption_row(ui: &mut egui::Ui, text: &str, heading: bool) {
@@ -85,7 +78,6 @@ pub fn left_panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
 /// One tool-group row: its icon, label, badge and the pin part.
 fn tool_row(g: &'static ToolGroup, pinned: bool) -> ListRow<'static> {
     let mut row = ListRow::new(tl!(g.label).to_owned()).icon(IconSpec::svg(crate::icons::id(g.icon)));
-    row = row.hue(data_hue(g), HueTarget::Icon);
     if let Some(b) = g.badge {
         row = row.trailing_named(tl!(b).to_owned(), tl!(b).to_owned());
     }
@@ -167,7 +159,7 @@ enum Line {
 }
 
 /// One item row: its icon, label and the availability chip.
-fn item_row(g: &'static ToolGroup, item: &'static ToolItem) -> ListRow<'static> {
+fn item_row(item: &'static ToolItem) -> ListRow<'static> {
     let ready = item.availability == Availability::Ready;
     let chip = match item.availability {
         Availability::Ready => tl!("Ready"),
@@ -177,7 +169,7 @@ fn item_row(g: &'static ToolGroup, item: &'static ToolItem) -> ListRow<'static> 
     let badge = Badge::new(tl!(chip).to_owned()).variant(Variant::look(Emphasis::Soft, if ready { Tone::Good } else { Tone::Neutral }));
     let row = ListRow::new(tl!(item.label).to_owned()).icon(IconSpec::svg(crate::icons::id(item.icon))).trailing_field(badge, |_| {});
     if ready {
-        row.hue(data_hue(g), HueTarget::Icon).tooltip(format!("{} — {}", tl!(item.label), item.command))
+        row.tooltip(format!("{} — {}", tl!(item.label), item.command))
     } else {
         row.ink(RowInk::Dimmed).tooltip(tl!("Planned").to_owned())
     }
@@ -241,7 +233,7 @@ fn tool_detail(app: &mut PdfCraftApp, ui: &mut egui::Ui, g: &'static ToolGroup) 
         &Rows(lines.len()),
         &mut |at, _| match lines.get(*at) {
             Some(Line::Heading(title)) => ListRow::new(tl!(title).to_owned()).heading().ink(RowInk::Dimmed),
-            Some(Line::Item(item)) => item_row(g, item),
+            Some(Line::Item(item)) => item_row(item),
             None => ListRow::spacer(),
         },
     );
