@@ -114,7 +114,7 @@ fn cases() -> Vec<Case> {
         },
         Case {
             name: "tools side and rail side",
-            page: "General & Interface",
+            page: "General & interface",
             edit: |h| {
                 // Each side row is a drop-down of Left and Right.
                 choose(h, "Tools panel side", "Right");
@@ -127,7 +127,7 @@ fn cases() -> Vec<Case> {
         },
         Case {
             name: "animation effects",
-            page: "General & Interface",
+            page: "General & interface",
             edit: |h| {
                 choose(h, "Animation effects", "Off");
             },
@@ -135,7 +135,7 @@ fn cases() -> Vec<Case> {
         },
         Case {
             name: "recent limit truncates",
-            page: "General & Interface",
+            page: "General & interface",
             edit: |h| type_into(h, "Recent files to keep", "2"),
             applied: |a| a.recent_limit == 2 && a.recent.len() == 2,
         },

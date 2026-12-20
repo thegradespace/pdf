@@ -255,7 +255,8 @@ fn preferences_window(ui: &mut Ui, state: &mut PreferencesState, prefs: &mut Pre
     let error: RefCell<Option<String>> = RefCell::new(state.error.clone());
     let mut open = true;
     let mut pick_color = None;
-    let shown = Dialog::new(words.title.clone())
+    // Gradespace PDF: the window is called Options (only its title: the command stays `app.preferences`).
+    let shown = Dialog::new(tl!("Options").to_string())
         .collection_body()
         .resizable(true)
         .overlay(|overlay| overlay.size(WINDOW_SIZE).min_size(WINDOW_MIN_SIZE))

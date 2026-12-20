@@ -39,7 +39,7 @@ fn harness(setup: impl FnOnce(&mut PdfCraftApp) + 'static) -> Harness<'static, P
 fn home_shows_welcome_and_tools() {
     let h = harness(|_| {});
     h.get_by_label_contains("Start with a tool");
-    assert!(h.query_all_by_label("Organize pages").count() >= 2, "tool list + home card");
+    assert!(h.query_all_by_label("Organise pages").count() >= 2, "tool list + home card");
     // Home has no Open button of its own (the title bar's stays), as production's.
     assert!(h.query_all_by_role_and_label(egui::accesskit::Role::Button, "Open…").count() >= 1, "Open stays reachable");
 }
@@ -414,7 +414,9 @@ fn every_catalog_tool_is_listed_after_view_more() {
     h.get_by_label("View more").click();
     h.run_steps(3);
     for g in pdfcraft_engine::catalog::TOOL_GROUPS {
-        assert!(h.query_all_by_label(g.label).count() >= 1, "tool {} missing from All tools", g.label);
+        // As shown: Gradespace's wording of the catalogue's English ("Organise pages").
+        let shown = pdfcraft_ui_egui::i18n::t(g.label);
+        assert!(h.query_all_by_label(shown).count() >= 1, "tool {shown} missing from All tools");
     }
 }
 
@@ -425,16 +427,16 @@ fn expanded_all_tools_lists_every_tool_by_category_and_searches() {
     h.run_steps(3);
     assert!(h.state().all_tools_full);
     for c in pdfcraft_engine::catalog::TOOL_CATEGORIES {
-        h.get_by_label(c.label);
+        h.get_by_label(pdfcraft_ui_egui::i18n::t(c.label));
     }
     for g in pdfcraft_engine::catalog::TOOL_GROUPS {
+        let shown = pdfcraft_ui_egui::i18n::t(g.label);
         assert!(
             h.query_all_by(|n| n.role() == egui::accesskit::Role::ListItem
-                && n.label().is_some_and(|label| label == g.label || label.starts_with(&format!("{},", g.label))))
+                && n.label().is_some_and(|label| label == shown || label.starts_with(&format!("{shown},"))))
                 .count()
                 >= 1,
-            "tool {} missing from the expanded view",
-            g.label
+            "tool {shown} missing from the expanded view"
         );
     }
     // An item name finds its tool; the other categories drop out.
@@ -442,19 +444,19 @@ fn expanded_all_tools_lists_every_tool_by_category_and_searches() {
     h.run_steps(3);
     assert_eq!(
         h.query_all_by(|n| n.role() == egui::accesskit::Role::ListItem
-            && n.label().is_some_and(|label| label == "Organize pages" || label.starts_with("Organize pages,")))
+            && n.label().is_some_and(|label| label == "Organise pages" || label.starts_with("Organise pages,")))
             .count(),
         1,
         "only the expanded view's tile; the sidebar is gone"
     );
-    assert!(h.query_by_label("Forms & Signatures").is_none());
+    assert!(h.query_by_label("Forms & signatures").is_none());
     h.state_mut().all_tools_query = "no such tool".into();
     h.run_steps(3);
     h.get_by_label("No tools match your search.");
     // Choosing a tool goes back to the workspace with that tool's panel.
     h.state_mut().all_tools_query = "organize".into();
     h.run_steps(3);
-    h.get_by_label("Organize pages").click();
+    h.get_by_label("Organise pages").click();
     h.run_steps(3);
     assert!(!h.state().all_tools_full);
     assert_eq!(h.state().left, pdfcraft_ui_egui::LeftPanel::Tool("organize"));
@@ -2199,7 +2201,7 @@ fn organize_pages_from_the_edit_panel_opens_its_panel() {
         h.query_by_label("Shift-click to select several objects. Drag empty space to select an area.").is_none(),
         "no idle hint above Format text, as in Acrobat"
     );
-    h.get_by_label("Organize pages").click();
+    h.get_by_label("Organise pages").click();
     h.run_steps(3);
     assert_eq!(h.state().left, LeftPanel::Tool("organize"));
     assert!(h.state().views[0].organize, "the page grid is showing");

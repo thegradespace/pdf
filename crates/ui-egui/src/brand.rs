@@ -62,6 +62,30 @@ const RENAMES: &[(&str, &str)] = &[
     ("ArtCraft", "Gradespace"),
 ];
 
+/// Gradespace's wording for upstream's English, shown in place of it: sentence case and UK spelling. Like the names,
+/// the English stays the catalogs' key and is reworded only as it is shown, so no translation is lost; a translated
+/// string is never one of these. Command ids and PDF-standard terms are not reworded.
+const WORDING: &[(&str, &str)] = &[
+    // Home
+    ("Pinned Tools", "Pinned tools"),
+    ("Pin your favorite tools here for quick access.", "Pin your favourite tools here for quick access."),
+    // Tools and their categories (All tools, Home's cards)
+    ("Organize pages", "Organise pages"),
+    ("Create & Edit", "Create & edit"),
+    ("Review & Compare", "Review & compare"),
+    ("Forms & Signatures", "Forms & signatures"),
+    ("Protect & Standardize", "Protect & standardise"),
+    ("Customize & Automate", "Customise & automate"),
+    // Options
+    ("General & Interface", "General & interface"),
+    ("Show Page Edge Shadows", "Show page edge shadows"),
+];
+
+/// Gradespace's wording of `text` ([`WORDING`]), if it has one.
+pub fn worded(text: &str) -> Option<&'static str> {
+    WORDING.iter().find(|(theirs, _)| *theirs == text).map(|(_, ours)| *ours)
+}
+
 /// Text that states where the program comes from or who holds its copyright stays as written.
 fn kept_as_written(text: &str) -> bool {
     text.contains("based on PdfCraft by the ArtCraft team") || text.contains("Copyright (c)")
@@ -74,6 +98,9 @@ pub fn names_upstream(text: &str) -> bool {
 
 /// `text` with upstream's names replaced by ours.
 pub fn renamed(text: &str) -> String {
+    if let Some(ours) = worded(text) {
+        return ours.to_string();
+    }
     if !names_upstream(text) || kept_as_written(text) {
         return text.to_string();
     }
@@ -95,6 +122,9 @@ pub fn upstream_key(text: &str) -> Option<String> {
 /// string (a few dozen, the interface strings that name the product), so callers can go on
 /// holding a plain `&str`.
 pub fn shown(text: &str) -> &str {
+    if let Some(ours) = worded(text) {
+        return ours;
+    }
     if !names_upstream(text) || kept_as_written(text) {
         return text;
     }
@@ -130,6 +160,19 @@ mod tests {
         assert_eq!(shown("Join the ArtCraft community"), "Join the Gradespace community");
         assert_eq!(shown("Save"), "Save");
         assert_eq!(renamed("Welcome to PdfCraft"), "Welcome to Gradespace PDF");
+    }
+
+    #[test]
+    fn upstream_wording_becomes_ours() {
+        assert_eq!(shown("Pinned Tools"), "Pinned tools");
+        assert_eq!(shown("Pin your favorite tools here for quick access."), "Pin your favourite tools here for quick access.");
+        assert_eq!(shown("General & Interface"), "General & interface");
+        assert_eq!(crate::i18n::t("Organize pages"), "Organise pages");
+        assert_eq!(shown("Organize"), "Organize", "only whole strings are reworded");
+        for (theirs, ours) in WORDING {
+            assert_ne!(theirs, ours);
+            assert!(!ours.contains("favorite") && !ours.contains("ize"), "{ours:?}");
+        }
     }
 
     #[test]

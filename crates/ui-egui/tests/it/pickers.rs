@@ -866,10 +866,10 @@ fn a_late_startup_url_waits_for_an_existing_dialog_to_close() {
     let mut h = harness(&[3]);
     assert!(h.execute("app.preferences"));
     h.steps(2);
-    assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "Preferences").is_some(), "the dialog is open");
+    assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "Options").is_some(), "the dialog is open");
     h.deliver("late.pdf", fixture(1));
     h.steps(2);
-    assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "Preferences").is_some(), "the dialog is still open");
+    assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "Options").is_some(), "the dialog is still open");
     assert_eq!(h.state().views.len(), 1);
     h.key_press(egui::Key::Escape);
     h.steps(2);

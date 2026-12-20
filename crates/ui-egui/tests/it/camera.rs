@@ -146,7 +146,7 @@ fn choosing_a_look_enhances_again() {
 
 #[test]
 fn after_enhance_page_crop_and_organize_take_over() {
-    for (button, then) in [("Crop pages", QuickTool::Crop), ("Organize pages", QuickTool::Select)] {
+    for (button, then) in [("Crop pages", QuickTool::Crop), ("Organise pages", QuickTool::Select)] {
         let mut h = harness();
         assert!(h.execute("ocr.enhance_camera"));
         h.run_steps(3);
@@ -158,7 +158,7 @@ fn after_enhance_page_crop_and_organize_take_over() {
         h.run_steps(3);
         assert_eq!(h.state().quick_tool, then, "{button}");
         assert_eq!(h.state().views[0].session.camera_done, None, "{button}");
-        assert_eq!(h.state().views[0].organize, button == "Organize pages");
+        assert_eq!(h.state().views[0].organize, button == "Organise pages");
     }
 }
 

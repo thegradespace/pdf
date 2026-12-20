@@ -200,7 +200,7 @@ fn row_number(h: &Harness<'static, PdfCraftApp>, label: &str) -> Option<String> 
 
 /// The page grid's own Close, in its Organize pages bar: the window's title bar has a Close too.
 fn close_grid(h: &mut Harness<'static, PdfCraftApp>) {
-    h.get_by_role_and_label(Role::Toolbar, "Organize pages").get_by_role_and_label(Role::Button, "Close").click();
+    h.get_by_role_and_label(Role::Toolbar, "Organise pages").get_by_role_and_label(Role::Button, "Close").click();
 }
 
 fn organize(pages: usize) -> Harness<'static, PdfCraftApp> {
@@ -729,12 +729,12 @@ fn keys_leave_the_document_under_a_dialog_alone() {
         assert!(app.session.get(app.views[0].id).unwrap().can_undo().is_some(), "{m:?}+{key:?} undid the rotation");
         assert!(app.views[0].find.is_none(), "{m:?}+{key:?} opened Find");
         // The dialog's heading carries its name too: the dialog is the node with its role.
-        assert!(h.query_by_role_and_label(Role::Dialog, "Preferences").is_some(), "{m:?}+{key:?} replaced Preferences");
+        assert!(h.query_by_role_and_label(Role::Dialog, "Options").is_some(), "{m:?}+{key:?} replaced Preferences");
     }
     assert_eq!(page_texts(h.state()), ["Page 1", "Page 2", "Page 3"], "a page was deleted under the dialog");
     h.key_press(Key::Escape);
     h.run_steps(3);
-    assert!(h.query_by_role_and_label(Role::Dialog, "Preferences").is_none(), "Escape closes Preferences");
+    assert!(h.query_by_role_and_label(Role::Dialog, "Options").is_none(), "Escape closes Preferences");
     assert_eq!(h.state().views[0].target_pages(), [1], "Escape went to the dialog, not the page selection");
     h.key_press_modifiers(Modifiers::COMMAND, Key::W);
     h.run_steps(3);
