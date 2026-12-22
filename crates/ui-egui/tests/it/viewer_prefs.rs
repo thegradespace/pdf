@@ -220,11 +220,14 @@ fn opening_fit(catalog: &str, own_view: bool) -> Fit {
 }
 
 #[test]
-fn one_page_at_a_time_opens_at_fit_page() {
+fn one_page_at_a_time_still_scrolls_continuously_at_the_default_zoom() {
     let default = opening_fit("", false);
     assert_eq!(default, Fit::Width, "the default zoom");
     for layout in ["SinglePage", "TwoPageLeft", "TwoPageRight"] {
-        assert_eq!(opening_fit(&format!("/PageLayout /{layout}"), false), Fit::Page, "{layout}");
+        assert_eq!(opening_fit(&format!("/PageLayout /{layout}"), false), default, "{layout}");
+        let mut app = crate::control::new_app();
+        app.open_bytes(&egui::Context::default(), "x.pdf", None, fixture(&format!("/PageLayout /{layout}"))).unwrap();
+        assert!(app.views[0].view.continuous, "{layout} scrolls continuously");
         // The user's preference keeps their zoom.
         assert_eq!(opening_fit(&format!("/PageLayout /{layout}"), true), default, "{layout}");
     }

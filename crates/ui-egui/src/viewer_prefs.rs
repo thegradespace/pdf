@@ -181,21 +181,19 @@ impl crate::PdfCraftApp {
     /// - `HideToolbar`, `HideMenubar`, `HideWindowUI` hide those parts of the interface in its tab,
     ///   unless Always use my default zoom and page layout is on, with a notice of the key that
     ///   brings them back.
-    /// - A document that shows one page or one spread at a time (`/PageLayout /SinglePage`,
-    ///   `/TwoPageLeft`, `/TwoPageRight`) and names no zoom opens at fit page instead of the
-    ///   default zoom. ISO 32000-2 doesn't say which zoom such a layout opens at.
+    /// - A document that asks for one page or one spread at a time (`/PageLayout /SinglePage`,
+    ///   `/TwoPageLeft`, `/TwoPageRight`) and names no zoom keeps the default zoom: Gradespace
+    ///   PDF scrolls it continuously.
     /// - `FitWindow`, `CenterWindow` wait for the page to be laid out
     ///   ([`Self::window_preferences_frame`]), and only for the window's only document: a
     ///   document opened in a tab beside others doesn't resize or move their window.
     pub(crate) fn apply_viewer_preferences(&mut self, index: usize, v: &pdfcraft_engine::InitialView, activate: bool) {
-        use pdfcraft_engine::{InitialLayout as L, Magnification as M};
         let own_view = self.always_default_view;
         let only_document = self.views.len() == 1 && !self.combine_tab.open;
         let Some(view) = self.views.get_mut(index) else { return };
         view.interface = TabInterface::opening(HiddenInterface::asked_by(v), own_view);
-        if !own_view && v.magnification == M::Default && matches!(v.layout, L::SinglePage | L::TwoUp | L::TwoUpCoverPage) {
-            view.view.fit = crate::canvas::Fit::Page;
-        }
+        // Gradespace: such a document scrolls continuously (`apply_initial_view`), so it keeps
+        // the default zoom; upstream opened it at fit page.
         let (doc, hidden) = (view.id, view.interface.hidden.any());
         if activate && hidden {
             self.notify_interface_hidden();

@@ -635,9 +635,10 @@ fn always_use_my_default_zoom_and_page_layout_ignores_what_the_pdf_asks_for() {
         let v = &app.views[0];
         (v.fit(), v.view.display, v.continuous(), v.current())
     };
-    // Off by default: the document's view wins.
-    assert_eq!(open(None), (Fit::Page, PageDisplay::TwoUp, false, 1));
-    assert_eq!(open(Some("off")), (Fit::Page, PageDisplay::TwoUp, false, 1));
+    // Off by default: the document's zoom, page display and page win. Gradespace: it still
+    // scrolls continuously, though `/TwoPageLeft` asks for one spread at a time.
+    assert_eq!(open(None), (Fit::Page, PageDisplay::TwoUp, true, 1));
+    assert_eq!(open(Some("off")), (Fit::Page, PageDisplay::TwoUp, true, 1));
     // On: Default zoom and Default page display; the page it opens at is still the document's.
     assert_eq!(open(Some("on")), (Fit::Width, PageDisplay::Single, true, 1));
     assert!(crate::control::new_app().set_option(&egui::Context::default(), "always-default-view", "yes").is_err());

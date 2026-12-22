@@ -68,12 +68,16 @@ impl PdfCraftApp {
             match v.layout {
                 // The view opened in Default page display already.
                 L::Default => {}
-                L::SinglePage => (view.view.display, view.view.continuous) = (canvas::PageDisplay::Single, false),
+                // Gradespace: a document that asks for one page or one spread at a time
+                // (`/SinglePage`, `/TwoPageLeft`, `/TwoPageRight`) still scrolls continuously.
+                // Page at a time, the wheel jumps to the next page at the bottom of each one,
+                // which is hard to read with (John, 22/12). The reader can still pick it in View.
+                L::SinglePage => (view.view.display, view.view.continuous) = (canvas::PageDisplay::Single, true),
                 L::SinglePageContinuous => (view.view.display, view.view.continuous) = (canvas::PageDisplay::Single, true),
-                L::TwoUp => (view.view.display, view.view.continuous) = (canvas::PageDisplay::TwoUp, false),
+                L::TwoUp => (view.view.display, view.view.continuous) = (canvas::PageDisplay::TwoUp, true),
                 L::TwoUpContinuous => (view.view.display, view.view.continuous) = (canvas::PageDisplay::TwoUp, true),
                 L::TwoUpCoverPage => {
-                    (view.view.display, view.view.continuous, view.view.cover) = (canvas::PageDisplay::TwoUp, false, true);
+                    (view.view.display, view.view.continuous, view.view.cover) = (canvas::PageDisplay::TwoUp, true, true);
                 }
                 L::TwoUpContinuousCoverPage => {
                     (view.view.display, view.view.continuous, view.view.cover) = (canvas::PageDisplay::TwoUp, true, true);
