@@ -79,9 +79,12 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     <canvas id="pad" role="img"></canvas>
     <div class="turn" id="turn">
       <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="10" y="14" width="30" height="54" rx="6" opacity="0.35"/>
-        <rect x="32" y="56" width="54" height="30" rx="6"/>
-        <path d="M52 16c14 2 24 12 27 26"/><path d="M84 30l-5 13-12-7"/>
+        <!-- Upright on the right, on its side on the left: a quarter turn anticlockwise. -->
+        <g transform="translate(96 0) scale(-1 1)">
+          <rect x="10" y="14" width="30" height="54" rx="6" opacity="0.35"/>
+          <rect x="32" y="56" width="54" height="30" rx="6"/>
+          <path d="M52 16c14 2 24 12 27 26"/><path d="M84 30l-5 13-12-7"/>
+        </g>
       </svg>
       <h2 id="turn-title"></h2>
       <p id="turn-note"></p>

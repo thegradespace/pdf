@@ -93,6 +93,6 @@ mod tests {
         assert!(html.contains(r#""undo":"Undo stroke""#), "the pad has Undo stroke");
         assert!(html.contains(r#""aspect":3.06"#), "the pad has the computer's shape: {html}");
         assert!(html.contains("prefers-color-scheme: dark"), "the page follows the phone's dark mode");
-        assert!(html.contains(r#""rotate_title":"Turn your phone sideways to sign""#), "an upright phone is asked to turn first");
+        assert!(html.contains(r#""rotate_title":"Turn your phone sideways to sign (top to the left)""#), "an upright phone is asked to turn first");
     }
 }
