@@ -35,8 +35,16 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; grid-t
 }
 .prompt h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
 .prompt p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
-.stage { min-height: 0; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.stage { position: relative; min-height: 0; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 canvas { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; touch-action: none; display: block; }
+/* An upright phone: asks for the phone to be turned before anything is signed. */
+.turn { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.turn.on { display: flex; }
+.turn svg { width: 96px; height: 96px; color: var(--accent); }
+.turn h2 { margin: 0; font-size: 22px; font-weight: 600; }
+.turn p { margin: 0; font-size: 15px; color: var(--muted); max-width: 30ch; }
+.asking canvas { visibility: hidden; }
+.asking ~ .side .row, body.asking-turn .prompt { visibility: hidden; }
 .side { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .row { display: flex; gap: 10px; }
 button {
@@ -67,7 +75,19 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 </header>
 <main>
   <div class="prompt"><h1 id="write"></h1><p id="hint"></p></div>
-  <div class="stage" id="stage"><canvas id="pad" role="img"></canvas></div>
+  <div class="stage" id="stage">
+    <canvas id="pad" role="img"></canvas>
+    <div class="turn" id="turn">
+      <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="10" y="14" width="30" height="54" rx="6" opacity="0.35"/>
+        <rect x="32" y="56" width="54" height="30" rx="6"/>
+        <path d="M52 16c14 2 24 12 27 26"/><path d="M84 30l-5 13-12-7"/>
+      </svg>
+      <h2 id="turn-title"></h2>
+      <p id="turn-note"></p>
+      <button id="turn-anyway" type="button"></button>
+    </div>
+  </div>
   <div class="side">
     <div class="row">
       <button id="undo" type="button"></button>
@@ -92,6 +112,8 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   var ctx = canvas.getContext("2d"), W = 0, H = 0;
   // On a narrow upright phone the pad runs down the screen, to be signed with the phone on its side.
   var turned = false;
+  // The person chose to sign with the screen upright (its rotation may be locked).
+  var upright = false;
   var $ = function (id) { return document.getElementById(id); };
   var fill = function (text, values) {
     return Object.keys(values).reduce(function (t, k) { return t.split("{" + k + "}").join(values[k]); }, text);
@@ -101,6 +123,10 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   $("title").textContent = words.title;
   $("write").textContent = words.write;
   $("hint").textContent = words.hint;
+  $("turn-title").textContent = words.rotate_title;
+  $("turn-note").textContent = words.rotate_note;
+  $("turn-anyway").textContent = words.rotate_anyway;
+  $("turn-anyway").addEventListener("click", function () { upright = true; layout(); });
   $("clear").textContent = words.clear;
   $("undo").textContent = words.undo;
   $("send").textContent = words.send;
@@ -122,6 +148,10 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     var was = turned;
     turned = window.innerWidth < 520 && window.innerHeight > window.innerWidth;
     if (turned !== was) { $("hint").textContent = turned ? words.hint_turned : words.hint; }
+    var asking = turned && !upright;
+    $("turn").classList.toggle("on", asking);
+    stage.classList.toggle("asking", asking);
+    document.body.classList.toggle("asking-turn", asking);
     var w = stage.clientWidth, h = stage.clientHeight;
     var along = turned ? h : w, across = turned ? w : h;
     W = Math.max(200, Math.floor(Math.min(along, across * setup.aspect)));

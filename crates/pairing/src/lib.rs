@@ -70,6 +70,12 @@ pub struct Words {
     pub hint: String,
     /// How to sign on an upright phone, where the pad runs down the screen.
     pub hint_turned: String,
+    /// Shown on an upright phone before the pad: asks for the phone to be turned on its side.
+    pub rotate_title: String,
+    /// Under it: what to do when the screen does not turn.
+    pub rotate_note: String,
+    /// The button that shows the pad on the upright screen all the same.
+    pub rotate_anyway: String,
     pub clear: String,
     /// Takes away the last stroke drawn.
     pub undo: String,
@@ -94,6 +100,9 @@ impl Default for Words {
             write: "Sign in the box".into(),
             hint: "Use a finger or a pencil, along the line.".into(),
             hint_turned: "Turn the phone on its side, then sign along the line with a finger.".into(),
+            rotate_title: "Turn your phone sideways to sign".into(),
+            rotate_note: "The signing box appears when the screen turns. If it does not turn, switch off rotation lock.".into(),
+            rotate_anyway: "Sign without turning the screen".into(),
             clear: "Clear".into(),
             undo: "Undo stroke".into(),
             send: "Send to the computer".into(),

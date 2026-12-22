@@ -24,7 +24,8 @@ impl Page {
             "maxPoints": MAX_POINTS_PER_STROKE,
             "maxTotal": crate::body::MAX_TOTAL_POINTS,
             "words": {
-                "brand": w.brand, "title": w.title, "write": w.write, "hint": w.hint, "hint_turned": w.hint_turned, "clear": w.clear, "undo": w.undo,
+                "brand": w.brand, "title": w.title, "write": w.write, "hint": w.hint, "hint_turned": w.hint_turned,
+                "rotate_title": w.rotate_title, "rotate_note": w.rotate_note, "rotate_anyway": w.rotate_anyway, "clear": w.clear, "undo": w.undo,
                 "send": w.send, "sending": w.sending, "saved": w.saved, "not_saved": w.not_saved, "full": w.full, "pad": w.pad,
             },
         });
@@ -92,5 +93,6 @@ mod tests {
         assert!(html.contains(r#""undo":"Undo stroke""#), "the pad has Undo stroke");
         assert!(html.contains(r#""aspect":3.06"#), "the pad has the computer's shape: {html}");
         assert!(html.contains("prefers-color-scheme: dark"), "the page follows the phone's dark mode");
+        assert!(html.contains(r#""rotate_title":"Turn your phone sideways to sign""#), "an upright phone is asked to turn first");
     }
 }
