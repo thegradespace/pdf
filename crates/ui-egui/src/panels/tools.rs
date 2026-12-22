@@ -258,6 +258,11 @@ fn tool_detail(app: &mut PdfCraftApp, ui: &mut egui::Ui, g: &'static ToolGroup) 
         if let Some(cmd) = crate::fill_sign::signature_entries(ui, app) {
             run = Some(cmd);
         }
+        // Signing with a finger: the pad on a phone or tablet, in place of a mouse on this one.
+        #[cfg(not(target_arch = "wasm32"))]
+        if craft::ui::buttons::Button::new(tl!("Sign on phone or iPad").to_owned()).icon(crate::icons::id("pen-line")).show(ui).clicked() {
+            crate::dialogs::sign_remote::open(app);
+        }
         // Where the signing happens, not only in Preferences, and once: not also in the Sign
         // menu over the page, where it was easy to miss (#2149).
         Checkbox::new(Bind::bound(&mut app.flatten_fill_sign_on_save)).label(tl!("Lock into the page when saving").to_owned()).show(ui);

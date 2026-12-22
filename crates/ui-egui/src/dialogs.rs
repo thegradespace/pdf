@@ -23,6 +23,8 @@ pub(crate) mod properties;
 pub(super) mod protect;
 pub(crate) mod rename_ui;
 pub(crate) mod shortcuts;
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) mod sign_remote;
 pub(crate) mod signature;
 pub(super) mod standards_ui;
 pub(crate) mod summarize;

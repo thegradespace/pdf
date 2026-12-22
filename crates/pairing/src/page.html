@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<title>__TITLE__</title>
+<style nonce="__NONCE__">
+:root {
+  --bg: #F3F4F8; --surface: #FFFFFF; --ink: #14162B; --muted: #5B5F78; --accent: #241AD0;
+  --line: #DFE2EC; --guide: #C5CADB; --good: #127A45; --bad: #B4232C;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--bg); color: var(--ink);
+  font-family: var(--font); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%; touch-action: none;
+}
+body { position: fixed; inset: 0; display: flex; flex-direction: column; padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); gap: 14px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { font-weight: 600; font-size: 15px; }
+.brand #title { color: var(--muted); font-weight: 400; }
+.steps { display: flex; gap: 8px; flex-wrap: wrap; }
+.steps button { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.steps button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #ECEBFC; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; gap: 12px; }
+/* A phone on its side: the pad takes the height the hint would. */
+@media (max-height: 460px) {
+  body { gap: 8px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .prompt { display: none; }
+  main { gap: 8px; grid-template-rows: 1fr auto; }
+  button { min-height: 44px; }
+}
+.prompt h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.prompt p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+.stage { min-height: 0; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+canvas { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; touch-action: none; display: block; }
+.side { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.row { display: flex; gap: 10px; }
+button {
+  font: inherit; font-size: 17px; min-height: 48px; min-width: 96px; padding: 0 18px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); touch-action: manipulation; cursor: pointer;
+}
+button:disabled { opacity: 0.45; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 600; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.status { min-height: 24px; font-size: 15px; color: var(--muted); }
+.status.good { color: var(--good); }
+.status.bad { color: var(--bad); font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0F1120; --surface: #171A2B; --ink: #EEF0FA; --muted: #B4B9CF; --accent: #4F8CFF; --line: #2A2E48; --good: #5FD39A; --bad: #FF8A8F; }
+  /* The pressed step's label is the lighter blue: the accent itself is 4.1:1 on this fill. */
+  .steps button[aria-pressed="true"] { background: #2A2E48; color: #8DB4FF; }
+  button.primary { color: #0F1120; }
+  /* The pad stays paper-white so the ink reads as it will on the page. */
+  canvas { background: #FFFFFF; border-color: #2A2E48; }
+}
+</style>
+</head>
+<body>
+<script type="application/json" id="setup" nonce="__NONCE__">__CONFIG__</script>
+<header>
+  <div class="brand"><span id="brand-name"></span> <span id="title"></span></div>
+  <nav class="steps" id="steps"></nav>
+</header>
+<main>
+  <div class="prompt"><h1 id="write"></h1><p id="hint"></p></div>
+  <div class="stage" id="stage"><canvas id="pad" role="img"></canvas></div>
+  <div class="side">
+    <div class="row">
+      <button id="undo" type="button"></button>
+      <button id="clear" type="button"></button>
+      <button id="send" type="button" class="primary"></button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+</main>
+<script nonce="__NONCE__">
+(function () {
+  "use strict";
+  var setup = JSON.parse(document.getElementById("setup").textContent);
+  var words = setup.words;
+  // One character names each thing to sign; `names` is what the page calls it.
+  var chars = [], names = [];
+  setup.groups.forEach(function (g) { g.chars.forEach(function (c) { chars.push(c); names.push(g.label); }); });
+  var MAX_STROKES = setup.maxStrokes, MAX_POINTS = setup.maxPoints, MAX_TOTAL = setup.maxTotal;
+  var at = 0, drawn = {}, pending = 0;
+  var live = null, activePointer = null, penSeen = false;
+  var canvas = document.getElementById("pad"), stage = document.getElementById("stage");
+  var ctx = canvas.getContext("2d"), W = 0, H = 0;
+  // On a narrow upright phone the pad runs down the screen, to be signed with the phone on its side.
+  var turned = false;
+  var $ = function (id) { return document.getElementById(id); };
+  var fill = function (text, values) {
+    return Object.keys(values).reduce(function (t, k) { return t.split("{" + k + "}").join(values[k]); }, text);
+  };
+
+  $("brand-name").textContent = words.brand;
+  $("title").textContent = words.title;
+  $("write").textContent = words.write;
+  $("hint").textContent = words.hint;
+  $("clear").textContent = words.clear;
+  $("undo").textContent = words.undo;
+  $("send").textContent = words.send;
+
+  if (chars.length > 1) {
+    chars.forEach(function (c, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = names[i];
+      b.addEventListener("click", function () { go(i); });
+      b.dataset.at = i;
+      $("steps").appendChild(b);
+    });
+  }
+
+  function strokes(c) { return drawn[c] || (drawn[c] = []); }
+
+  function layout() {
+    var was = turned;
+    turned = window.innerWidth < 520 && window.innerHeight > window.innerWidth;
+    if (turned !== was) { $("hint").textContent = turned ? words.hint_turned : words.hint; }
+    var w = stage.clientWidth, h = stage.clientHeight;
+    var along = turned ? h : w, across = turned ? w : h;
+    W = Math.max(200, Math.floor(Math.min(along, across * setup.aspect)));
+    H = Math.floor(W / setup.aspect);
+    var ratio = window.devicePixelRatio || 1;
+    var cw = turned ? H : W, ch = turned ? W : H;
+    canvas.style.width = cw + "px";
+    canvas.style.height = ch + "px";
+    canvas.width = Math.round(cw * ratio);
+    canvas.height = Math.round(ch * ratio);
+    // Turned, the pad's x runs down the screen and its y from right to left.
+    if (turned) ctx.setTransform(0, ratio, -ratio, 0, cw * ratio, 0);
+    else ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    redraw();
+  }
+
+  function ink(stroke) {
+    if (!stroke.length) return;
+    ctx.strokeStyle = ctx.fillStyle = "#14162B";
+    ctx.lineWidth = Math.max(1.5, setup.pen * H);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (stroke.length === 1) {
+      ctx.beginPath();
+      ctx.arc(stroke[0][0] * W, stroke[0][1] * H, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    ctx.beginPath();
+    ctx.moveTo(stroke[0][0] * W, stroke[0][1] * H);
+    for (var i = 1; i < stroke.length; i++) ctx.lineTo(stroke[i][0] * W, stroke[i][1] * H);
+    ctx.stroke();
+  }
+
+  function redraw() {
+    ctx.clearRect(0, 0, W, H);
+    // The line to sign on.
+    ctx.beginPath();
+    ctx.strokeStyle = "#B9BFD3";
+    ctx.lineWidth = 1.5;
+    ctx.moveTo(18, setup.baseline * H);
+    ctx.lineTo(W - 18, setup.baseline * H);
+    ctx.stroke();
+    strokes(chars[at]).forEach(ink);
+    if (live) ink(live);
+  }
+
+  function show() {
+    var c = chars[at], none = strokes(c).length === 0;
+    canvas.setAttribute("aria-label", fill(words.pad, { what: names[at] }));
+    $("clear").disabled = none;
+    $("undo").disabled = none;
+    $("send").disabled = none || pending > 0;
+    Array.prototype.forEach.call($("steps").children, function (b) {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.at) === at));
+    });
+    redraw();
+  }
+
+  function go(n) {
+    if (n < 0 || n >= chars.length || n === at) return;
+    at = n;
+    live = null;
+    status("", "");
+    show();
+  }
+
+  function status(text, kind) {
+    var s = $("status");
+    s.textContent = text;
+    s.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function round(v, places) { var m = Math.pow(10, places); return Math.round(v * m) / m; }
+
+  // `body` is what was drawn when Send was tapped: the retry sends the same, even after Clear.
+  function send(c, attempt, body) {
+    if (attempt === 0) pending++;
+    body = body || JSON.stringify({ ch: c, strokes: strokes(c) });
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 8000) : 0;
+    status(words.sending, "");
+    show();
+    fetch("char", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: body,
+      credentials: "same-origin", cache: "no-store", signal: controller ? controller.signal : undefined
+    }).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) throw new Error(String(r.status));
+      pending--;
+      status(words.saved + " \u2713", "good");
+      show();
+    }).catch(function () {
+      clearTimeout(timer);
+      if (attempt === 0) { setTimeout(function () { send(c, 1, body); }, 700); return; }
+      pending--;
+      status(words.not_saved, "bad");
+      show();
+    });
+  }
+
+  function point(e) {
+    var r = canvas.getBoundingClientRect();
+    var fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    var x = Math.min(1, Math.max(0, turned ? fy : fx));
+    var y = Math.min(1, Math.max(0, turned ? 1 - fx : fy));
+    var p = [round(x, 4), round(y, 4)];
+    if (e.pointerType === "pen" && typeof e.pressure === "number" && e.pressure > 0) p.push(round(Math.min(1, e.pressure), 3));
+    return p;
+  }
+
+  function total(c) { return strokes(c).reduce(function (n, s) { return n + s.length; }, 0); }
+
+  function add(e) {
+    if (!live || live.length >= MAX_POINTS || total(chars[at]) + live.length >= MAX_TOTAL) return;
+    var p = point(e), last = live[live.length - 1];
+    if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < 0.0015) return;
+    live.push(p);
+  }
+
+  canvas.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "pen") penSeen = true;
+    // Palm rejection: once a pen has been used, a touch is a resting hand.
+    if (e.pointerType === "touch" && penSeen) return;
+    if (activePointer !== null) return;
+    if (strokes(chars[at]).length >= MAX_STROKES || total(chars[at]) >= MAX_TOTAL - 1) { status(words.full, "bad"); return; }
+    e.preventDefault();
+    activePointer = e.pointerId;
+    canvas.setPointerCapture(e.pointerId);
+    live = [point(e)];
+    redraw();
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (e.pointerId !== activePointer) return;
+    e.preventDefault();
+    var events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (events.length ? events : [e]).forEach(add);
+    redraw();
+  });
+  function finish(e) {
+    if (e.pointerId !== activePointer) return;
+    activePointer = null;
+    if (live && live.length) strokes(chars[at]).push(live);
+    live = null;
+    show();
+  }
+  canvas.addEventListener("pointerup", finish);
+  canvas.addEventListener("pointercancel", finish);
+
+  $("undo").addEventListener("click", function () {
+    var c = chars[at];
+    if (!strokes(c).length) return;
+    strokes(c).pop();
+    show();
+  });
+  $("clear").addEventListener("click", function () {
+    drawn[chars[at]] = [];
+    status("", "");
+    show();
+  });
+  $("send").addEventListener("click", function () {
+    var c = chars[at];
+    if (strokes(c).length && pending === 0) send(c, 0);
+  });
+
+  ["gesturestart", "gesturechange", "dblclick"].forEach(function (name) {
+    document.addEventListener(name, function (e) { e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+  window.addEventListener("resize", layout);
+  // The words first: they set how much room the pad has.
+  show();
+  layout();
+})();
+</script>
+</body>
+</html>

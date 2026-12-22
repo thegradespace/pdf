@@ -80,6 +80,8 @@ fn results(app: &mut PdfCraftApp, ctx: &egui::Context) {
     if let Some(result) = app.dialogs.take::<SignaturePadDialog>() {
         super::signature::finish(app, result);
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    app.sign_remote_pass();
     crate::prepare::dialog::finish(ctx, app);
     crate::bulk_fields::finish(ctx, app);
     crate::field_table_ui::pass(app, ctx);
