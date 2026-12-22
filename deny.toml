@@ -44,6 +44,8 @@ allow-git = [
     "https://github.com/storytold/winprint.rs",
     # The reviewed egui 0.37 and winit 0.30.13 fork revisions (immutable pins in Cargo.toml).
     "https://github.com/storytold/egui",
+    # Gradespace's copy of that fork: one text-layout commit on the pinned revision.
+    "https://github.com/thegradespace/egui",
     "https://github.com/storytold/winit",
 ]
 # The framework crates reach vectorcraft (craft-svg's geometry and path ops) from the same
