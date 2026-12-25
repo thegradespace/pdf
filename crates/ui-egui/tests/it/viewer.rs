@@ -414,16 +414,16 @@ fn a_search_flash_preserves_following_while_an_unrelated_drag_is_held() {
     );
 }
 
-/// #9001: the document thumb is visibly wide at rest and can be dragged from that width.
+/// #9001: the document thumb can be dragged from the bar's whole width, though it is drawn as a thin line at rest.
 #[test]
-fn document_scrollbar_is_wide_at_rest_and_draggable() {
+fn document_scrollbar_is_draggable_from_its_whole_width() {
     fn painted_thumb(shape: &egui::Shape, bar: egui::Rect) -> Option<egui::Rect> {
         match shape {
             egui::Shape::Vec(children) => children.iter().find_map(|child| painted_thumb(child, bar)),
             egui::Shape::Rect(paint)
                 if paint.fill.a() > 0
                     && bar.expand(1.0).contains_rect(paint.rect)
-                    && paint.rect.width() >= bar.width() - 1.0
+                    && (paint.rect.width() - 6.0).abs() < 0.1
                     && paint.rect.height() > paint.rect.width()
                     && paint.rect.height() < bar.height() - 1.0 =>
             {
@@ -438,8 +438,9 @@ fn document_scrollbar_is_wide_at_rest_and_draggable() {
     h.run_steps(5);
     let bar = h.get_by_role_and_label(egui::accesskit::Role::ScrollBar, "Vertical scroll bar").rect();
     assert!(bar.width() >= 14.0, "the document target is comfortably wide: {bar:?}");
-    let thumb = h.output().shapes.iter().find_map(|shape| painted_thumb(&shape.shape, bar)).expect("a full-width thumb is painted before hovering");
-    let start = egui::pos2(thumb.left() + 2.0, thumb.center().y);
+    let thumb = h.output().shapes.iter().find_map(|shape| painted_thumb(&shape.shape, bar)).expect("a thin thumb is painted before hovering");
+    // Beside the line, near the bar's edge.
+    let start = egui::pos2(bar.left() + 2.0, thumb.center().y);
     let before = h.state().views[0].page_screen_rect(0).expect("first page visible").top();
     h.hover_at(start);
     h.run_steps(2);
@@ -450,7 +451,7 @@ fn document_scrollbar_is_wide_at_rest_and_draggable() {
     h.drop_at(start + egui::vec2(0.0, bar.height() * 0.3));
     h.run_steps(3);
     let after = h.state().views[0].page_screen_rect(0).map(|r| r.top());
-    assert!(after.is_none_or(|top| top < before - 10.0), "dragging the visible thumb moves the document: {before} -> {after:?}");
+    assert!(after.is_none_or(|top| top < before - 10.0), "dragging beside the line moves the document: {before} -> {after:?}");
 }
 
 /// The document scroll bar is its own scroll surface: a track click moves the offset with no

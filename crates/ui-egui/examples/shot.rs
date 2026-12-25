@@ -133,6 +133,24 @@ fn main() -> Result<(), String> {
         }
         std::thread::sleep(Duration::from_millis(30));
     }
+    // SHOT_POINTER=x,y puts the pointer there; SHOT_DRAG=dx,dy then drags from it with the button held.
+    let point = |name: &str| {
+        let text = std::env::var(name).ok()?;
+        let (x, y) = text.split_once(',')?;
+        Some(egui::vec2(x.trim().parse().ok()?, y.trim().parse().ok()?))
+    };
+    if let Some(at) = point("SHOT_POINTER") {
+        let at = at.to_pos2();
+        harness.input_mut().events.push(egui::Event::PointerMoved(at));
+        harness.run_steps(20);
+        if let Some(by) = point("SHOT_DRAG") {
+            let press = egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE };
+            harness.input_mut().events.push(press);
+            harness.run_steps(2);
+            harness.input_mut().events.push(egui::Event::PointerMoved(at + by));
+            harness.run_steps(6);
+        }
+    }
     let mut image = harness.render()?;
     if let Some(w) = width.filter(|w| *w < image.width()) {
         let h = (image.height() as f64 * w as f64 / image.width() as f64).round() as u32;

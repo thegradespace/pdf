@@ -46,6 +46,7 @@ pub(crate) mod page_tools;
 pub(crate) mod pictures;
 mod presenter;
 pub mod rulers;
+mod scroll_bar;
 pub mod scroll_speed;
 mod selection;
 pub(super) mod signature_drag;
@@ -1873,6 +1874,8 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
                 .show_at_with(ui, rect, &mut callbacks, page_before, page_body)
         })
         .inner;
+    let page_rects: Vec<egui::Rect> = out.pages.iter().map(|page| page.rect).collect();
+    scroll_bar::slim(ui, rect, &page_rects, cx.animates);
     // A primary click on the unclaimed pasteboard gives the reader its keyboard back. In
     // particular, a focused zoom editor must not keep the arrow keys after the reader clicks
     // beside a page. Canvas controls and page parts handle their own focus and are excluded.
