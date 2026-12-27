@@ -7,8 +7,8 @@
 # By default the app is ad-hoc signed, so it runs on the Mac that built it and nowhere else. Set
 # GS_SIGN_IDENTITY="Developer ID Application: ..." to sign it with the Developer ID certificate
 # instead. Other Macs still warn until the app is also notarised, which uploads it to Apple and is
-# not done here. The text recognition models are not bundled (packaging/macos/package.sh does that
-# for a release); without them, Recognise Text says the models are not installed.
+# not done here. The text recognition models are fetched into assets/models/ the first time (each
+# checked against its SHA-256) and packed into the app: Scan & OCR needs them.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1:-$ROOT/dist}"
@@ -39,6 +39,13 @@ fi
 cp "$ROOT/packaging/macos/Credits.rtf" "$APP/Contents/Resources/Credits.rtf"
 # Every licence the app must carry, in one folder: ours, and that of each package built into it.
 python3 "$ROOT/scripts/gs-licences.py" pdfcraft,pdfcraft-cli "$APP/Contents/Resources/Licences"
+# Scan & OCR's models, with their credits: the app looks for them in Contents/Resources/models.
+MODELS="$ROOT/assets/models"
+if [ ! -s "$MODELS/text-detection.onnx" ] || [ ! -s "$MODELS/text-recognition.onnx" ] || [ ! -s "$MODELS/ATTRIBUTION.txt" ]; then
+  (cd "$ROOT" && PATH="$HOME/.cargo/bin:$PATH" cargo xtask models)
+fi
+mkdir -p "$APP/Contents/Resources/models"
+cp "$MODELS"/*.onnx "$MODELS"/*.txt "$APP/Contents/Resources/models/"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/${VERSION%%-*}/g" -e "s/@BUILD_SHA@/$SHA/g" \
   "$ROOT/packaging/macos/Info.plist.in" >"$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist" >/dev/null

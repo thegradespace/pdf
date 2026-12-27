@@ -192,17 +192,15 @@ fn pdfa_dialog_verifies_and_converts() {
     h.run_steps(3);
     // A finding's row is named by its text, then its clause and severity.
     assert!(h.query_all_by_label_contains("The document has no XMP metadata").next().is_some(), "the missing XMP is a finding");
-    h.get_by_label("Save as PDF/A").click();
+    h.get_by_label("Convert to PDF/A").click();
     h.run_steps(3);
-    h.get_by_label("Declared conformance: PDF/A-2b");
+    // A problem is left (the font isn't embedded), so the file isn't marked as PDF/A.
+    h.get_by_label("Declared conformance: none");
+    assert!(h.query_by_label("Remove PDF/A identification").is_none(), "nothing to remove");
     // The issues are the dialog's findings: the one left over is shown as not fixable here.
     assert!(!h.query_all_by_label_contains("not fixable here").collect::<Vec<_>>().is_empty(), "the remaining finding says it is not fixable");
     let id = h.state().active_ids().unwrap().1;
     assert_eq!(h.state().session.get(id).unwrap().can_undo(), Some("Save as PDF/A-2b"));
-    h.get_by_label("Remove PDF/A identification").click();
-    h.run_steps(3);
-    h.get_by_label("Declared conformance: none");
-    assert_eq!(h.state().session.get(id).unwrap().can_undo(), Some("Remove PDF/A identification"));
 }
 
 /// A one-page PDF whose XMP declares the given `pdfaid`/`pdfuaid` attributes.
@@ -282,4 +280,26 @@ fn export_to_word_html_and_rtf() {
             assert!(String::from_utf8_lossy(&bytes).contains("Exported words"));
         }
     }
+}
+
+/// A file that carries the PDF/A label can have it taken off.
+#[test]
+fn pdfa_dialog_removes_the_identification() {
+    let doc = declaring("pdfaid:part=\"2\" pdfaid:conformance=\"B\"");
+    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(move |cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "en").unwrap();
+        app.open_bytes(&egui::Context::default(), "labelled.pdf", None, doc.clone()).unwrap();
+        app
+    });
+    h.run_steps(4);
+    assert!(h.execute("standards.pdfa"));
+    h.run_steps(2);
+    h.get_by_label("Declared conformance: PDF/A-2b");
+    h.get_by_label("Remove PDF/A identification").click();
+    h.run_steps(3);
+    h.get_by_label("Declared conformance: none");
+    let id = h.state().active_ids().unwrap().1;
+    assert_eq!(h.state().session.get(id).unwrap().can_undo(), Some("Remove PDF/A identification"));
 }

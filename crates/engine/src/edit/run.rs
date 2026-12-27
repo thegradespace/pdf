@@ -553,6 +553,16 @@ fn invalidate_form_script_snapshot(cx: &mut EditCtx) {
     }
 }
 
+/// Converts to PDF/A, and takes the label off again when problems remain: a file that still breaks
+/// the standard mustn't say it meets it, because an archive may trust the label.
+fn convert_pdfa(doc: &mut pdfcraft_cos::Document, level: pdfcraft_preflight::Level) -> Result<(), EditError> {
+    let report = pdfcraft_preflight::convert(doc, level).map_err(|e| EditError::Invalid(e.to_string()))?;
+    if !report.remaining.is_empty() && pdfcraft_preflight::declared(doc).pdfa.is_some() {
+        pdfcraft_organize::remove_standard_id(doc, pdfcraft_organize::Standard::PdfA)?;
+    }
+    Ok(())
+}
+
 /// Perform an edit on a working copy (the caller discards it on error).
 pub(crate) fn run_edit(doc: &mut pdfcraft_cos::Document, edit: &Edit, cx: &mut EditCtx) -> Result<(), EditError> {
     match edit {
@@ -926,9 +936,7 @@ pub(crate) fn run_edit(doc: &mut pdfcraft_cos::Document, edit: &Edit, cx: &mut E
                 None => pdfcraft_forms::recalculate(doc)?,
             };
         }
-        Edit::ConvertPdfA { level } => {
-            pdfcraft_preflight::convert(doc, *level).map_err(|e| EditError::Invalid(e.to_string()))?;
-        }
+        Edit::ConvertPdfA { level } => convert_pdfa(doc, *level)?,
         Edit::RemoveStandardId { standard } => pdfcraft_organize::remove_standard_id(doc, *standard)?,
         Edit::SetDocumentScript { name, script } => pdfcraft_forms::set_document_script(doc, name, script.as_deref())?,
         Edit::AddOcrText { page, words } => {

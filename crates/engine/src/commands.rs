@@ -464,6 +464,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     c("prepress.convert_colors", "Convert colours…", None, None, Modification, "palette"),
     c("prepress.hairlines", "Fix hairlines…", None, None, Modification, "minus"),
     c("page.properties", "Page properties…", PAGES, None, Modification, "info"),
+    c("help.privacy", "Help and privacy", HELP, None, Nothing, "circle-help"),
     c("help.shortcuts", "Keyboard shortcuts", HELP, None, Nothing, "circle-help"),
     // Gradespace PDF: upstream's Discord and website are not this program's to offer (see `links`).
     c("help.app_page", "Report a problem", HELP, None, Nothing, "messages-square"),

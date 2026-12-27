@@ -2589,6 +2589,14 @@ fn the_picture_menu_opens_link_properties_and_recognize_text_for_the_picture() {
     assert!(link.rect[2] > link.rect[0] && link.rect[3] > link.rect[1], "over the picture: {:?}", link.rect);
 
     let (_, mut h) = picture_menu();
+    // With the OCR models installed, Edit reads the picture by itself first; one run goes at a time.
+    for _ in 0..1000 {
+        if h.state().ocr_run.is_none() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        h.run_steps(1);
+    }
     h.get_by_label("Recognize Text…").click();
     h.run_steps(3);
     let dialogs = h.state().dialogs.open_dialogs();

@@ -16055,6 +16055,20 @@ fn save_as_pdfa_saves_a_compliant_file_header() {
     }
 }
 
+/// A document that still breaks PDF/A after the conversion (here, a font that isn't embedded) isn't
+/// labelled as PDF/A, even if it was before.
+#[test]
+fn a_document_that_still_breaks_pdfa_is_not_labelled_pdfa() {
+    let level = pdfcraft_preflight::Level::A2b;
+    let label = |s: &Session, id| pdfcraft_preflight::declared(&pdfcraft_cos::Document::open(s.save_bytes(id).unwrap()).unwrap()).pdfa;
+    let mut s = Session::new();
+    let id = s.open("x.pdf", None, Arc::new(fixture(1)), None).unwrap();
+    s.apply(id, Edit::ConvertPdfA { level }).unwrap();
+    let left = s.get(id).unwrap().pdfa_verify(level);
+    assert!(left.iter().any(|i| i.clause != "6.6.4"), "the fixture's font isn't embedded: {left:?}");
+    assert_eq!(label(&s, id), None);
+}
+
 /// ISO 32000-2 §7.6.6, Table 25: a document whose only encryption is for its embedded files,
 /// authorised when one is opened (`/AuthEvent /EFOpen`), opens without a password, lists its
 /// attachment, and saves with the attachment still encrypted.

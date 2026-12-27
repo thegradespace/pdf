@@ -23,7 +23,7 @@ use craft::ui::dialog::{DialogResult, RecoveredDocument, RecoveryAnswer, Recover
 use crate::PdfCraftApp;
 
 /// How often unsaved changes are written to the recovery folder.
-pub const AUTOSAVE_SECS: f64 = 60.0;
+pub const AUTOSAVE_SECS: f64 = 30.0;
 
 /// The folder an earlier PdfCraft kept its recovery entries in (the portable data folder's
 /// `Recovery`, else `~/Library/Application Support/PdfCraft/Recovery` on macOS,
@@ -53,13 +53,26 @@ pub(crate) fn prepare_platform_recovery_dir() -> Option<PathBuf> {
     if let Some(root) = crate::settings::nightly_profile_root() {
         return Some(root.join("autosave"));
     }
-    let portable = crate::settings::portable_dir();
-    let mode = if portable.is_some() { SettingsMode::SelfContained } else { SettingsMode::Platform };
-    let dir = recovery_dir("Gradespace PDF", "pdfcraft", portable.as_deref(), mode, |k| std::env::var_os(k))?;
-    if let Some(legacy) = default_dir() {
+    let dir = recovery_dir_for(crate::settings::resolution(), |k| std::env::var_os(k));
+    let Some(dir) = dir else {
+        log::warn!("autosave is off: there is no settings folder to keep recovery copies in");
+        return None;
+    };
+    // On macOS both are the settings folder's own `Recovery`: nothing to move.
+    if let Some(legacy) = default_dir().filter(|legacy| *legacy != dir) {
         let _ = adopt_legacy_recovery(&legacy, &dir);
     }
     Some(dir)
+}
+
+/// Where recovery copies go, given how the settings folder was chosen. On macOS that is a folder
+/// inside the settings folder, so the settings folder is always passed: without it there is
+/// nowhere to write and unsaved work is lost in a crash.
+#[cfg(not(target_arch = "wasm32"))]
+fn recovery_dir_for(settings: &craft::settings::Resolved, env: impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<PathBuf> {
+    use craft::settings::Rule;
+    let mode = if matches!(settings.rule, Rule::Platform | Rule::Fallback) { SettingsMode::Platform } else { SettingsMode::SelfContained };
+    recovery_dir("Gradespace PDF", "pdfcraft", settings.dir.as_deref(), mode, env)
 }
 
 /// The OCR Verify screen's per-language user dictionary folder, next to the recovery store:
@@ -444,13 +457,13 @@ mod idle_tests {
 
         app.session.apply(id, pdfcraft_engine::Edit::SetInfo { key: "Title".into(), value: "Second edit".into() }).unwrap();
         for _ in 0..4 {
-            delay = frame(&mut app, &ctx, base + Duration::from_secs(75));
+            delay = frame(&mut app, &ctx, base + Duration::from_secs(70));
         }
-        assert!(delay > Duration::ZERO && delay <= Duration::from_secs(45), "second edit wakes by 120 seconds: {delay:?}");
+        assert!(delay > Duration::ZERO && delay <= Duration::from_secs(20), "second edit wakes by 90 seconds: {delay:?}");
         assert_eq!(std::fs::read(&copy).unwrap(), first, "editing does not overwrite the snapshot before its deadline");
-        frame(&mut app, &ctx, base + Duration::from_secs(119));
+        frame(&mut app, &ctx, base + Duration::from_secs(89));
         assert_eq!(std::fs::read(&copy).unwrap(), first);
-        frame(&mut app, &ctx, base + Duration::from_secs(120));
+        frame(&mut app, &ctx, base + Duration::from_secs(90));
         assert_eq!(copies(&folder), std::slice::from_ref(&copy), "the same document replaces its existing snapshot");
         let second = std::fs::read(&copy).unwrap();
         assert_ne!(second, first);
@@ -459,7 +472,7 @@ mod idle_tests {
         assert_eq!(recovered.get(restored).unwrap().info_value("Title"), Some("Second edit".into()));
         assert!(app.session.get(id).unwrap().dirty);
         for _ in 0..4 {
-            delay = frame(&mut app, &ctx, base + Duration::from_secs(121));
+            delay = frame(&mut app, &ctx, base + Duration::from_secs(91));
         }
         assert_eq!(delay, Duration::MAX, "the second snapshot also lets the window sleep");
     }
@@ -550,5 +563,39 @@ mod sidecar_tests {
         let ctx_h = h.ctx.clone();
         assert!(h.state_mut().apply_edit(&ctx_h, pdfcraft_engine::Edit::RotatePages { pages: vec![0], degrees: 90 }));
         assert!(h.state_mut().save_active(ctx, SaveTarget::InPlace));
+    }
+}
+
+#[cfg(test)]
+mod folder_tests {
+    use super::*;
+    use craft::settings::{Location, Portable, paths};
+
+    /// On every system an ordinary installation has somewhere to keep recovery copies. macOS
+    /// keeps them inside the settings folder, and had none while that folder wasn't passed on.
+    #[test]
+    fn an_ordinary_installation_has_a_recovery_folder() {
+        let home = PathBuf::from("/home/someone");
+        let probe = paths::Probe { platform_config_dir: Some(home.join("config")), ..Default::default() };
+        let settings = paths::resolve_named("pdfcraft-folder-test", "Gradespace PDF", &Portable { markers: &[], dir: "" }, &Location::Auto, &probe);
+        let env = |k: &str| matches!(k, "HOME" | "LOCALAPPDATA").then(|| home.clone().into_os_string());
+        let dir = recovery_dir_for(&settings, env).expect("a recovery folder");
+        assert!(dir.starts_with(&home) && dir.ends_with("Recovery"), "{}", dir.display());
+        if cfg!(target_os = "macos") {
+            assert_eq!(Some(dir), settings.dir.map(|d| d.join("Recovery")));
+        }
+    }
+
+    #[test]
+    fn a_chosen_settings_folder_keeps_everything() {
+        let chosen = PathBuf::from("/data/chosen");
+        let settings = paths::resolve_named(
+            "pdfcraft-folder-test",
+            "Gradespace PDF",
+            &Portable { markers: &[], dir: "" },
+            &Location::Dir(chosen.clone()),
+            &paths::Probe::default(),
+        );
+        assert_eq!(recovery_dir_for(&settings, |k| std::env::var_os(k)), Some(chosen.join("Recovery")));
     }
 }

@@ -102,7 +102,11 @@ impl PdfCraftApp {
         if !self.apply_edit(ctx, pdfcraft_engine::Edit::ConvertPdfA { level }) {
             return None;
         }
-        let issues = self.pdfa_verify().unwrap_or_default();
+        // While problems remain the file isn't marked as PDF/A, which is no problem of its own.
+        let mut issues = self.pdfa_verify().unwrap_or_default();
+        if issues.len() > 1 {
+            issues.retain(|i| i.clause != "6.6.4");
+        }
         let left = issues.len();
         self.notify(if left == 0 {
             crate::i18n::fmt(
@@ -110,9 +114,9 @@ impl PdfCraftApp {
                 &[("level", level.label())],
             )
         } else if left == 1 {
-            crate::i18n::fmt(tl!("Fixed what could be fixed; 1 problem remains"), &[])
+            crate::i18n::fmt(tl!("Fixed what could be fixed. 1 problem remains, so this file isn't marked as PDF/A."), &[])
         } else {
-            crate::i18n::fmt(tl!("Fixed what could be fixed; {n} problems remain"), &[("n", &left.to_string())])
+            crate::i18n::fmt(tl!("Fixed what could be fixed. {n} problems remain, so this file isn't marked as PDF/A."), &[("n", &left.to_string())])
         });
         Some(issues)
     }
@@ -148,7 +152,7 @@ impl StackDialog for PdfaDialog {
         let PdfaDialog { form, shown, action, .. } = self;
         let before = form.level;
         let out = FormDialog::new("PDF/A", Bind::bound(&mut *form))
-            .ok_label(tl!("Save as PDF/A").to_string())
+            .ok_label(tl!("Convert to PDF/A").to_string())
             .accept_stays_open(true)
             .cancel_label(tl!("Close").to_string())
             .alt_resets(false)
