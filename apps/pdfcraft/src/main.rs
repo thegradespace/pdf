@@ -761,6 +761,7 @@ fn app_creator<'a>(
         startup_stage(startup_time, "applying preferences");
         let settings = pdfcraft_ui_egui::settings::open();
         app.apply_settings(settings.get());
+        app.print_draft.start_on(pdfcraft_ui_egui::paper::Paper::system());
         app.attach_settings(settings);
         #[cfg(target_os = "windows")]
         if let Some(window) = cc.winit_window() {

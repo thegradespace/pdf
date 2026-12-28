@@ -57,6 +57,11 @@ impl<'a> AppText<'a> {
         kurbo::Rect::from_points(self.to_shown(r[0], r[1]), self.to_shown(r[2], r[3]))
     }
 
+    /// A rectangle of view space, in the page as shown.
+    pub(crate) fn shown(&self, r: [f32; 4]) -> kurbo::Rect {
+        self.shown_rect(r)
+    }
+
     /// A rectangle of the page as shown, in view space as `[x0, y0, x1, y1]`.
     pub(crate) fn view_rect(&self, r: kurbo::Rect) -> [f32; 4] {
         let (a, b) = (self.to_view(Point::new(r.x0, r.y0)), self.to_view(Point::new(r.x1, r.y1)));

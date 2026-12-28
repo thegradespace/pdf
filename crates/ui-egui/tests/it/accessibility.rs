@@ -488,3 +488,35 @@ fn finding_untagged_content_shows_the_focused_accessibility_results() {
     let active: Vec<Rule> = report.results.iter().filter(|result| result.status != Status::Skipped).map(|result| result.rule).collect();
     assert_eq!(active, [Rule::TaggedContent, Rule::TaggedAnnotations, Rule::TaggedFormFields]);
 }
+
+/// Everything the window says to a screen reader, by the values of its nodes.
+fn spoken(h: &Harness<'static, PdfCraftApp>) -> Vec<String> {
+    use egui_kittest::kittest::{By, NodeT as _};
+    let any = By::new().predicate(|n| n.value().is_some_and(|v| !v.trim().is_empty()));
+    h.query_all(any).filter_map(|n| n.accesskit_node().value()).map(|v| v.trim().to_string()).collect()
+}
+
+#[test]
+fn a_screen_reader_gets_the_text_of_the_pages_or_why_there_is_none() {
+    for (bytes, said) in [(FIXTURE, "Hello"), (FORM_FIXTURE, "This page has no text to read. If it is a scan, use Recognize Text.")] {
+        let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(move |cc| {
+            crate::support::install_runtime(&cc.egui_ctx);
+            let mut app = crate::control::new_app();
+            app.set_option(&egui::Context::default(), "language", "en").unwrap();
+            app.open_bytes(&egui::Context::default(), "notes.pdf", None, bytes.to_vec()).unwrap();
+            app.quick_tool = pdfcraft_ui_egui::QuickTool::Hand;
+            app
+        });
+        let mut heard = Vec::new();
+        for _ in 0..400 {
+            h.run_steps(1);
+            heard = spoken(&h);
+            if heard.iter().any(|v| v == said) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert!(heard.iter().any(|v| v == said), "{said:?} is not in {heard:?}");
+        assert!(heard.iter().any(|v| v == "Page 1 of 1"), "the page is named: {heard:?}");
+    }
+}

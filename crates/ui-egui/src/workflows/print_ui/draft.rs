@@ -412,6 +412,18 @@ impl PrintDraft {
         }
     }
 
+    /// Starts on the region's paper instead of US Letter, unless the user chose a paper. A printer that reports its own
+    /// default replaces it; without this, one that reports none printed A4 pages on Letter.
+    pub fn start_on(&mut self, region: crate::paper::Paper) {
+        let on_letter = self.papers.get(self.paper).is_some_and(|(name, _)| name == PAPERS[0].0);
+        if self.paper_overridden || !on_letter || region == crate::paper::Paper::Letter {
+            return;
+        }
+        if let Some(at) = self.papers.iter().position(|(_, size)| *size == region.points()) {
+            self.paper = at;
+        }
+    }
+
     /// Locate `(name, size)` in `self.papers`, or append it if missing. Returns the paper index.
     pub fn find_or_add_paper(&mut self, name: String, size: (f64, f64)) -> Option<usize> {
         if !(size.0 >= 72.0 && size.1 >= 72.0 && size.0.is_finite() && size.1.is_finite()) {

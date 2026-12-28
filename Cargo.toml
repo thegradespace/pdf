@@ -191,20 +191,20 @@ hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "9888a585
 hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
 hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
 linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
-ecolor = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-emath = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-epaint = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-epaint_default_fonts = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-egui = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-egui-winit = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-egui-wgpu = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-egui_glow = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-egui_extras = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-egui_kittest = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-egui_system_font_provider = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-eframe = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-egui_demo_lib = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
-egui_inspection = { git = "https://github.com/thegradespace/egui.git", rev = "33271a9ded15df294228ad97be1c24e553be1617" }
+ecolor = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+emath = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+epaint = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+epaint_default_fonts = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+egui = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+egui-winit = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+egui-wgpu = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+egui_glow = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+egui_extras = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+egui_kittest = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+egui_system_font_provider = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+eframe = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+egui_demo_lib = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
+egui_inspection = { git = "https://github.com/thegradespace/egui.git", rev = "e56d446e8257aa81f5e8c3352086b89a3ad0f7be" }
 winit = { git = "https://github.com/storytold/winit.git", rev = "0dfcec0eb62fda5904137a63a6dd0c3d83295f45" }
 lopdf = { path = "vendor/lopdf" }
 vello_common = { path = "vendor/vello_common" }

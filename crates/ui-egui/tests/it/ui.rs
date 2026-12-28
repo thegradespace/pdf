@@ -1066,7 +1066,12 @@ fn find_counts_matches_across_pages() {
         app.set_option(&egui::Context::default(), "find", "brown").unwrap();
     });
     crate::support::settle(&mut h);
-    h.get_by_label_contains("of 2");
+    // The find bar's count, besides the page's own "Page 1 of 2".
+    use egui_kittest::kittest::NodeT as _;
+    let counts = h
+        .query_all_by_label_contains("of 2")
+        .filter(|n| !n.accesskit_node().label().or(n.accesskit_node().value()).is_some_and(|l| l.starts_with("Page ")));
+    assert_eq!(counts.count(), 1);
     let v = &h.state().views[0];
     let f = v.find.as_ref().expect("find open");
     assert_eq!(f.matches.matches().iter().map(|m| m.page).collect::<Vec<_>>(), vec![0, 1]);

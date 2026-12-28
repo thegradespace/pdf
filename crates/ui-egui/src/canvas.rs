@@ -30,6 +30,7 @@ use pdfcraft_render::{DestView, DocInfo, LayerOp, LinkTarget, PageText, RenderRe
 
 use crate::{PdfCraftApp, QuickTool, RightPanel, comments};
 
+mod access;
 mod area;
 pub(crate) mod bars;
 mod cache;
@@ -1620,6 +1621,11 @@ fn page_body(ui: &mut egui::Ui, body: &PageBody<'_>, callbacks: &mut PageCallbac
     }
 }
 
+/// Whether a screen reader (or a test) is reading the window: the text of the pages in view is then wanted under any tool.
+fn read_aloud(ctx: &egui::Context) -> bool {
+    ctx.accesskit_node_builder(egui::accesskit_root_id(), |_| ()).is_some()
+}
+
 /// The text layers the pass asks for, as `(visible, rest)` for [`DocView::want_text`], which skips pages whose layer is
 /// held, failed or on its way: the pages in view (none under the Hand tool, which selects nothing), then every page a
 /// selection covers, and while a search runs every page from the current one on, so a match far off is found.
@@ -1784,6 +1790,7 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
         _ => None,
     };
     let view_key = view.view_key();
+    let page_count = view.page_count;
     let DocView { view: state, session, momentary, revisions, reports, page_sizes, .. } = &mut *view;
     let tools = page_tools::PageToolCx {
         doc,
@@ -1858,6 +1865,8 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
     let source = DocPages::new(&app.session, doc_id).rotated(state.rotation).revisions(revisions).reports(reports);
     // A modal over the pages blocks the canvas's keys and presses in the framework, so the view needs no gate here.
     // Scope each tab's PageView by its view key so per-canvas gestures (like middle-button autoscroll) stay tab-local.
+    let reading = read_aloud(ui.ctx());
+    let describer = access::PageDescriber::new(session, state.rotation, page_sizes, page_count, reading);
     let mut callbacks = PageCallbacks { session, momentary, cx: &cx, out: &mut body_out, parts: None, field_arrived: false };
     let out = ui
         .push_id(view_key, |ui| {
@@ -1871,6 +1880,7 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
                 // Production's Go To: the page gap above the page's top.
                 .go_to_place(GoToPlace::GapAbove)
                 .fill_screen(fill_screen)
+                .access(&describer)
                 .show_at_with(ui, rect, &mut callbacks, page_before, page_body)
         })
         .inner;
@@ -1980,7 +1990,7 @@ pub fn document_area_at(app: &mut PdfCraftApp, index: usize, rect: Rect, ui: &mu
         view.session.text_queue =
             Some(JobQueue::new(app.host.jobs_shared().clone(), wake, QueueOptions { name: "text-layers", ..QueueOptions::default() }));
     }
-    let (visible_pages, rest_pages) = text_demand(view, out.visible.clone(), chosen == QuickTool::Hand);
+    let (visible_pages, rest_pages) = text_demand(view, out.visible.clone(), chosen == QuickTool::Hand && !reading);
     view.want_text(&app.session, &visible_pages, &rest_pages);
 
     find_bar(view, info.pages.len(), rect, tool == QuickTool::EditText && can_modify, ui);

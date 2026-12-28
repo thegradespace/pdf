@@ -4957,6 +4957,9 @@ fn image_right_click_context_menu_items_and_actions() {
     ] {
         if item == "Paste" || item == "Draw freehand" {
             h.get_by_role_and_label(Role::MenuItem, item);
+        } else if item == "Recognize Text" {
+            // The page, which has no text, names the command too.
+            h.get(egui_kittest::kittest::By::new().role(Role::MenuItem).label_contains(item));
         } else {
             h.get_by_label_contains(item);
         }

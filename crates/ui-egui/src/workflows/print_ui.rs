@@ -873,6 +873,21 @@ mod tests {
         assert_eq!(off.job("report.pdf").duplex, Some(spool::Duplex::Off));
     }
 
+    /// A printer that reports no paper gets the region's, not US Letter; a chosen paper stays.
+    #[test]
+    fn printing_starts_on_the_regions_paper() {
+        use crate::paper::Paper;
+        let name = |d: &PrintDraft| d.papers[d.paper].0.clone();
+        let mut d = PrintDraft::default();
+        d.start_on(Paper::Letter);
+        assert_eq!(name(&d), "US Letter");
+        d.start_on(Paper::A4);
+        assert_eq!(name(&d), "A4");
+        let mut chosen = PrintDraft { paper_overridden: true, ..PrintDraft::default() };
+        chosen.start_on(Paper::A4);
+        assert_eq!(name(&chosen), "US Letter", "chosen by the user");
+    }
+
     /// Untouched, Two-sided sends nothing, so the duplex set in the printer's Properties applies
     /// (#2422); cut and stack still asks for single-sided sheets.
     #[test]

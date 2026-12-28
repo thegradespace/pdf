@@ -849,12 +849,14 @@ fn selection_note_posts_highlight_and_hovers_author_and_comment() {
     h.hover_at(pos2(0.0, 0.0));
     h.run_steps(3);
     assert!(h.query_by_label(&hover).is_none());
+    // The page's own text, as a screen reader gets it.
+    let on_page = h.query_all_by_label_contains(&selected).count();
     let r = c[0].rect;
     let p = at(&h, (r[0] + r[2]) / 2.0, (r[1] + r[3]) / 2.0);
     h.hover_at(p);
     h.run_steps(3);
     h.get_by_label(&hover);
-    assert!(h.query_by_label_contains(&selected).is_none(), "hover omits the selected text");
+    assert_eq!(h.query_all_by_label_contains(&selected).count(), on_page, "hover omits the selected text");
     if let Ok(dir) = std::env::var("PDFCRAFT_SHOTS") {
         h.render().unwrap().save(format!("{dir}/selection-comment-hover.png")).unwrap();
     }
