@@ -126,7 +126,11 @@ Copy-Item (Join-Path $Root 'assets\app-icon\LICENSE-document.txt') $Stage
 $Models = Join-Path $Stage 'models'
 New-Item -ItemType Directory -Force -Path $Models | Out-Null
 Push-Location $Root
-try { Invoke-Native 'cargo xtask models' { cargo xtask models $Models } } finally { Pop-Location }
+try {
+  # The signing job passes the models an earlier job fetched, so that no cargo code runs beside the key.
+  if ($env:GS_MODELS_DIR) { Copy-Item (Join-Path $env:GS_MODELS_DIR '*') $Models }
+  else { Invoke-Native 'cargo xtask models' { cargo xtask models $Models } }
+} finally { Pop-Location }
 Remove-Item -Force (Join-Path $Models '*.part') -ErrorAction SilentlyContinue
 if (-not (Test-Path (Join-Path $Models 'ATTRIBUTION.txt')) -or -not (Get-ChildItem (Join-Path $Models '*.LICENCE.txt'))) {
   throw "no OCR models in $Models after cargo xtask models"
