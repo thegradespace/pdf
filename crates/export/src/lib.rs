@@ -23,6 +23,7 @@ mod as_rtf;
 mod as_word;
 mod clip;
 mod flow;
+mod grid;
 mod layout;
 
 #[cfg(test)]

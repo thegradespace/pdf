@@ -150,15 +150,23 @@ fn elsewhere_text(e: &pdfcraft_redact::Elsewhere, f: &mut std::fmt::Formatter<'_
     .into_iter()
     .flatten()
     .collect();
+    let unread = count(e.unread_attachments, "attachment", "attachments");
+    if let (Some(unread), true) = (&unread, places.is_empty()) {
+        return write!(f, "{unread} couldn't be searched and may still hold the redacted text (Remove hidden information removes them)");
+    }
     let list = match places.split_last() {
         None => "no place counted".to_string(),
         Some((last, [])) => last.clone(),
         Some((last, rest)) => format!("{} and {last}", rest.join(", ")),
     };
     if e.unsearched {
-        write!(f, "the redacted text couldn't be searched for, so {list} may still hold it (Remove hidden information removes them)")
+        write!(f, "the redacted text couldn't be searched for, so {list} may still hold it (Remove hidden information removes them)")?;
     } else {
-        write!(f, "the redacted text also appears in {list}, which redaction doesn't change (Remove hidden information removes them)")
+        write!(f, "the redacted text also appears in {list}, which redaction doesn't change (Remove hidden information removes them)")?;
+    }
+    match unread {
+        Some(unread) => write!(f, "; {unread} couldn't be searched and may hold it too"),
+        None => Ok(()),
     }
 }
 

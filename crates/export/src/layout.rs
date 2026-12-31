@@ -286,7 +286,7 @@ fn is_cell_like(b: &Block) -> bool {
 }
 
 /// A rule at most this thick (points) is a line, not a filled area.
-const RULE_THICK: f64 = 3.0;
+pub(crate) const RULE_THICK: f64 = 3.0;
 
 /// Rule comparisons one page may spend deciding whether its tables are ruled; past it a table
 /// counts as unruled, so a hostile page of many rules and cells stays quick.
@@ -378,13 +378,16 @@ fn ruled(blocks: &[Block], rules: &[[f64; 4]], rows: &[Vec<usize>], edges: &[f64
     Some([top, left_ruled, bottom, right_ruled])
 }
 
-/// Detect tables in a page's blocks from their text layout: columns are left edges shared by
+/// The tables of a page: those whose grid its ruled lines draw ([`crate::grid`]), then those its
+/// text lays out. Columns of a laid out table are left edges shared by
 /// several short blocks, rows are blocks whose vertical spans overlap. Two columns of two rows
-/// are a table only when `rules` (the page's ruled lines) draw its grid. Returns the tables and,
+/// are a table only when `rules` (the page's ruled lines) separate its cells. Returns the tables and,
 /// per block, whether a table consumed it (so `items` can drop it from the paragraph flow).
 pub(crate) fn tables(blocks: &[Block], rules: &[[f64; 4]]) -> (Vec<Table>, Vec<bool>) {
     let mut budget = RULE_BUDGET;
     let mut consumed = vec![false; blocks.len()];
+    let drawn = crate::grid::ruled_tables(blocks, rules, &mut consumed);
+    let in_grid = consumed.clone();
     // A list's bullets are not cells: beside their items' text they read as a two-column table.
     let mut bullet = vec![false; blocks.len()];
     for (i, _) in super::flow::bullet_items(blocks) {
@@ -392,7 +395,8 @@ pub(crate) fn tables(blocks: &[Block], rules: &[[f64; 4]]) -> (Vec<Table>, Vec<b
             *b = true;
         }
     }
-    let cell_like = |i: usize, b: &Block| is_cell_like(b) && !bullet.get(i).copied().unwrap_or(false);
+    let set = |of: &[bool], i: usize| of.get(i).copied().unwrap_or(false);
+    let cell_like = |i: usize, b: &Block| is_cell_like(b) && !set(&bullet, i) && !set(&in_grid, i);
     // Candidate columns: cluster the left edges of cell-like blocks.
     let mut xs: Vec<(f64, usize)> = blocks.iter().enumerate().filter(|(i, b)| cell_like(*i, b)).map(|(i, b)| (b.rect[0], i)).collect();
     xs.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -408,7 +412,7 @@ pub(crate) fn tables(blocks: &[Block], rules: &[[f64; 4]]) -> (Vec<Table>, Vec<b
     }
     let cols: Vec<(f64, Vec<usize>)> = cols.into_iter().filter(|(_, m)| m.len() >= 2).collect();
     if cols.len() < 2 {
-        return (Vec::new(), consumed);
+        return (drawn, consumed);
     }
     // Each block's column (an index into `cols`), so lookups stay linear on pages with many blocks.
     let mut col_of: Vec<Option<usize>> = vec![None; blocks.len()];
@@ -452,7 +456,7 @@ pub(crate) fn tables(blocks: &[Block], rules: &[[f64; 4]]) -> (Vec<Table>, Vec<b
         }
     }
     // Runs of consecutive rows that have two or more distinct columns are tables.
-    let mut out = Vec::new();
+    let mut out = drawn;
     let flush = |run: &mut Vec<Vec<(usize, usize)>>, out: &mut Vec<Table>, consumed: &mut Vec<bool>, budget: &mut usize| {
         if run.len() < 2 {
             run.clear();

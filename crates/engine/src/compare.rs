@@ -265,7 +265,10 @@ impl crate::Document {
                     [a[0].min(b[0]) as f64, (info.height - a[1].max(b[1])) as f64, a[0].max(b[0]) as f64, (info.height - a[1].min(b[1])) as f64]
                 };
                 let unit = display_unit(info);
-                let reading = pdfcraft_edit::reading_blocks_checked(cos, i).unwrap_or_default();
+                // The ruled lines tell a drawn table from text that merely lines up (#5149), and one
+                // of its cells from the next.
+                let rules = pdfcraft_edit::page_rules(cos, i).unwrap_or_default();
+                let reading = pdfcraft_edit::reading_blocks_ruled(cos, i, &rules).unwrap_or_default();
                 let forms_unread = reading.truncated;
                 let blocks = reading
                     .blocks
@@ -316,8 +319,7 @@ impl crate::Document {
                 }
                 // The page colour (Edit a PDF ▸ Background, a producer's page fill) for formats that keep one.
                 let background = pdfcraft_edit::page_background(cos, i).ok().flatten();
-                // The ruled lines tell a drawn table from text that merely lines up (#5149).
-                let rules = pdfcraft_edit::page_rules(cos, i).unwrap_or_default().into_iter().map(visible_rect).collect();
+                let rules = rules.into_iter().map(visible_rect).collect();
                 pdfcraft_export::Page { width: info.width as f64, height: info.height as f64, blocks, images, background, rules }
             })
             .collect();

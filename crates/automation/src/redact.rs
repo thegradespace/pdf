@@ -205,6 +205,7 @@ impl Automation {
         out["still_holding"] = json!({
             "bookmarks": left.bookmarks,
             "attachments": left.attachments,
+            "unread_attachments": left.unread_attachments,
             "comments": left.comments,
             "xmp": left.xmp,
             "total": left.total(),

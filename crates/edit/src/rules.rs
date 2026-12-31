@@ -144,3 +144,73 @@ fn thin_bar(q: &[(f64, f64); 4]) -> Option<[f64; 4]> {
     let (w, h) = (r[2] - r[0], r[3] - r[1]);
     (r.iter().all(|v| v.is_finite()) && w.min(h) <= THIN && w.max(h) > THIN).then_some(r)
 }
+
+/// How near two rules (points) count as meeting.
+const TOUCH: f64 = 3.0;
+
+/// The rules of a page that draw boxes or grids: each meets one of the other direction. An
+/// underline or a rule between two paragraphs meets none, so it is left out.
+#[derive(Default)]
+pub(crate) struct GridRules {
+    vertical: Vec<[f64; 4]>,
+    horizontal: Vec<[f64; 4]>,
+}
+
+/// The ruled box round a text: the places of its left, bottom, right and top rules, as whole points.
+pub(crate) type RuledBox = [Option<i64>; 4];
+
+impl GridRules {
+    pub(crate) fn of(rules: &[[f64; 4]]) -> Self {
+        let long = |from: f64, to: f64| to - from > TOUCH;
+        let vertical: Vec<[f64; 4]> = rules.iter().copied().filter(|r| r[2] - r[0] <= TOUCH && long(r[1], r[3])).collect();
+        let horizontal: Vec<[f64; 4]> = rules.iter().copied().filter(|r| r[3] - r[1] <= TOUCH && long(r[0], r[2])).collect();
+        let meet = |a: &[f64; 4], b: &[f64; 4]| a[0] <= b[2] + TOUCH && b[0] <= a[2] + TOUCH && a[1] <= b[3] + TOUCH && b[1] <= a[3] + TOUCH;
+        Self {
+            vertical: vertical.iter().copied().filter(|v| horizontal.iter().any(|h| meet(v, h))).collect(),
+            horizontal: horizontal.iter().copied().filter(|h| vertical.iter().any(|v| meet(v, h))).collect(),
+        }
+    }
+
+    pub(crate) fn is_empty(&self) -> bool {
+        self.vertical.is_empty()
+    }
+
+    /// Does a rule stand between the box `a` and the box `b` beside it (or, on a turned page,
+    /// above or below it)?
+    pub(crate) fn part(&self, a: &[f64; 4], b: &[f64; 4]) -> bool {
+        // `along` is the axis the boxes follow each other on.
+        let between = |rules: &[[f64; 4]], along: usize| {
+            let across = 1 - along;
+            let (first, next) = if a[along] <= b[along] { (a, b) } else { (b, a) };
+            let (from, to) = (first[along + 2] - 1.0, next[along] + 1.0);
+            let mid = (a[across].max(b[across]) + a[across + 2].min(b[across + 2])) / 2.0;
+            from <= to
+                && rules.iter().any(|r| {
+                    let at = (r[along] + r[along + 2]) / 2.0;
+                    from <= at && at <= to && r[across] <= mid && mid <= r[across + 2]
+                })
+        };
+        between(&self.vertical, 0) || between(&self.horizontal, 1)
+    }
+
+    /// The ruled box the middle of `rect` lies in: the nearest rules round it, at least one
+    /// upright and one level. `None` for text that isn't in one.
+    pub(crate) fn box_of(&self, rect: &[f64; 4]) -> Option<RuledBox> {
+        let mid = [(rect[0] + rect[2]) / 2.0, (rect[1] + rect[3]) / 2.0];
+        let nearest = |rules: &[[f64; 4]], along: usize| {
+            let across = 1 - along;
+            let (mut before, mut after) = (None::<f64>, None::<f64>);
+            for r in rules.iter().filter(|r| r[across] - TOUCH <= mid[across] && mid[across] <= r[across + 2] + TOUCH) {
+                let at = (r[along] + r[along + 2]) / 2.0;
+                if at <= mid[along] {
+                    before = Some(before.map_or(at, |b| b.max(at)));
+                } else {
+                    after = Some(after.map_or(at, |b| b.min(at)));
+                }
+            }
+            [before, after].map(|at| at.map(|at| at.round() as i64))
+        };
+        let ([left, right], [bottom, top]) = (nearest(&self.vertical, 0), nearest(&self.horizontal, 1));
+        ((left.is_some() || right.is_some()) && (bottom.is_some() || top.is_some())).then_some([left, bottom, right, top])
+    }
+}

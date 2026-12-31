@@ -170,15 +170,28 @@ fn the_pdf_optimizer_dialog_saves_an_optimized_copy() {
     assert!(h.execute("optimize.advanced"));
     h.run_steps(2);
     h.get_by_role_and_label(Role::Dialog, "PDF Optimizer");
-    h.get_by_role_and_label(egui::accesskit::Role::Heading, "Color Images");
-    h.get_by_role_and_label(Role::Heading, "Monochrome Images");
-    // Monochrome Images ▸ Downsample to can be turned off.
+    // Every row is above the buttons, in the smallest window the app is meant for: the rows once ran under them.
+    let above_the_buttons = |h: &Harness<'static, PdfCraftApp>, row: &str| {
+        let (row, ok) = (h.get_by_label(row).rect(), h.get_by_label("OK").rect());
+        assert!(row.bottom() < ok.top(), "{row:?} is under the buttons at {ok:?}");
+    };
+    h.get_by_role_and_label(Role::Tab, "Colour images").click();
+    h.run_steps(2);
+    above_the_buttons(&h, "Quality");
+    h.get_by_role_and_label(Role::Tab, "Greyscale images").click();
+    h.run_steps(2);
+    above_the_buttons(&h, "Quality");
+    // Monochrome images ▸ Downsample to can be turned off.
+    h.get_by_role_and_label(Role::Tab, "Monochrome images").click();
+    h.run_steps(2);
+    above_the_buttons(&h, "Compression");
     h.get_by_label("Downsample to").click();
     h.run_steps(2);
-    h.get_by_label("Discard Objects").click();
+    h.get_by_role_and_label(Role::Tab, "Discard objects").click();
     h.run_steps(2);
     h.get_by_label("Discard document tags").click();
-    h.get_by_label("Discard User Data").click();
+    above_the_buttons(&h, "Discard hidden layer content");
+    h.get_by_role_and_label(Role::Tab, "Discard user data").click();
     h.run_steps(2);
     h.get_by_label("Discard document information and metadata").click();
     h.run_steps(1);
@@ -207,20 +220,26 @@ fn the_pdf_optimizer_dialog_picks_a_preset() {
     h.run_steps(2);
     h.get_by_value("Standard");
     assert!(h.query_all_by_value("150").next().is_some(), "Standard downsamples colour/gray images to 150 ppi");
+    h.get_by_role_and_label(Role::Tab, "Discard objects").click();
+    h.run_steps(2);
     assert_eq!(h.get_by_label("Merge image fragments").accesskit_node().toggled(), Some(egui::accesskit::Toggled::True));
     h.get_by_value("Standard").click();
     h.run_steps(4);
     h.get_by_label("Mobile").click();
     h.run_steps(2);
     h.get_by_value("Mobile");
+    h.get_by_role_and_label(Role::Tab, "Colour images").click();
+    h.run_steps(2);
     assert!(h.query_all_by_value("96").next().is_some(), "Mobile downsamples colour/gray images to 96 ppi");
     // Changing an option makes the settings custom.
+    h.get_by_role_and_label(Role::Tab, "Discard objects").click();
+    h.run_steps(2);
     h.get_by_label("Merge image fragments").click();
     h.run_steps(2);
     h.get_by_value("Custom");
 
     // Object streams need PDF 1.5 or later.
-    h.get_by_label("Clean Up").click();
+    h.get_by_role_and_label(Role::Tab, "Clean up").click();
     h.run_steps(2);
     h.get_by_value("Retain existing").click();
     h.run_steps(4);

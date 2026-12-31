@@ -345,14 +345,23 @@ pub(crate) fn still_holding_note(e: &pdfcraft_engine::RedactionElsewhere) -> Opt
     .into_iter()
     .flatten()
     .collect();
-    let (last, rest) = places.split_last()?;
+    let unread = count(
+        e.unread_attachments,
+        "1 attachment couldn't be searched, so it may still hold the redacted text. Remove hidden information removes it.",
+        "{n} attachments couldn't be searched, so they may still hold the redacted text. Remove hidden information removes them.",
+    );
+    let Some((last, rest)) = places.split_last() else { return unread };
     let list = if rest.is_empty() { last.clone() } else { crate::i18n::fmt(tl!("{list} and {last}"), &[("list", &rest.join(", ")), ("last", last)]) };
     let template = if e.unsearched {
         "The redacted text couldn't be searched for, so {places} may still hold it. Remove hidden information removes them."
     } else {
         "The redacted text also appears in {places}, which redaction doesn't change. Remove hidden information removes them."
     };
-    Some(crate::i18n::fmt(tl!(template), &[("places", &list)]))
+    let held = crate::i18n::fmt(tl!(template), &[("places", &list)]);
+    Some(match unread {
+        Some(unread) => format!("{held} {unread}"),
+        None => held,
+    })
 }
 
 /// The sentence telling the user what became of the document's PDF/A or PDF/UA identification

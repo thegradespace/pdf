@@ -3898,6 +3898,28 @@ fn free_text_da_fonts_draw_in_their_standard_face() {
     }
 }
 
+/// Letters WinAnsi lacks (Polish, Czech, Greek, Cyrillic) are drawn in a text box from the bundled
+/// face, never as `?`, and copy as themselves; a character no face here has is still reported.
+#[test]
+fn european_letters_the_standard_fonts_lack_are_drawn_in_a_text_box() {
+    // "Łukasz Kowalski" and "Жена" in UTF-16.
+    let hex = |s: &str| s.encode_utf16().map(|u| format!("{u:04X}")).collect::<String>();
+    for text in ["Łukasz Kowalski", "Жена Ωmega", "Dvořák"] {
+        let annot = format!(
+            "<< /Type /Annot /Subtype /FreeText /Rect [45 630 245 700] /DA (0 g /Helv 12 Tf) /BS << /W 0 >> /Contents <FEFF{}> >>",
+            hex(text)
+        );
+        let (ap, fonts) = display_of(&annot);
+        assert!(!ap.contains('?'), "{text}: {ap}");
+        assert!(fonts.iter().any(|(_, f)| f.as_dict().is_some_and(|f| f.name(b"Subtype") == Some(&b"Type3"[..]))), "{text}: {fonts:?}");
+    }
+    let (ap, _) = display_of(&format!(
+        "<< /Type /Annot /Subtype /FreeText /Rect [45 630 245 700] /DA (0 g /Helv 12 Tf) /BS << /W 0 >> /Contents <FEFF{}> >>",
+        hex("Ł 北")
+    ));
+    assert!(ap.contains('?') || ap.contains("\\077"), "{ap}");
+}
+
 /// Thai in a text box whose `/DA` names Times is drawn from the Thai face and the rest of its
 /// text in Times: after a Thai run the text goes back to `/TiRo`, never to `/Helv`, and both
 /// kinds of font are in the appearance's resources.

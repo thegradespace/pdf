@@ -80,6 +80,13 @@ const WORDING: &[(&str, &str)] = &[
     ("Forms & Signatures", "Forms & signatures"),
     ("Protect & Standardize", "Protect & standardise"),
     ("Customize & Automate", "Customise & automate"),
+    // PDF Optimizer's tabs
+    ("Color Images", "Colour images"),
+    ("Grayscale Images", "Greyscale images"),
+    ("Monochrome Images", "Monochrome images"),
+    ("Discard Objects", "Discard objects"),
+    ("Discard User Data", "Discard user data"),
+    ("Clean Up", "Clean up"),
     // Options
     ("General & Interface", "General & interface"),
     ("Show Page Edge Shadows", "Show page edge shadows"),

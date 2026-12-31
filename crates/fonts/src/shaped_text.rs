@@ -377,6 +377,19 @@ pub fn first_undrawable(s: &str) -> Option<char> {
     s.split(['\n', '\r']).find_map(first_undrawable_in_line)
 }
 
+/// [`first_undrawable`] for an appearance that also draws the Latin, Greek and Cyrillic the
+/// standard fonts lack from the bundled Inter face ([`fallback_appearance_lines`] with both).
+pub fn first_undrawable_with_fallback(s: &str) -> Option<char> {
+    s.split(['\n', '\r']).find_map(|line| match fallback_pieces(line, true, true) {
+        Ok(pieces) => pieces.iter().find_map(|p| match p {
+            Piece::Latin(rest) => rest.chars().find(|c| !crate::win_ansi_encodable(*c)),
+            Piece::Shaped(_) => None,
+        }),
+        // Such a line is left to the standard font as a whole.
+        Err(_) => first_undrawable_in_line(line).or_else(|| line.chars().find(|c| !crate::win_ansi_encodable(*c))),
+    })
+}
+
 /// [`first_undrawable`] for one line drawn as it is: a line break in it counts.
 pub fn first_undrawable_in_line(line: &str) -> Option<char> {
     let thai_fails = line.chars().any(is_thai) && thai_pieces(line).is_err();
@@ -622,6 +635,7 @@ mod tests {
         assert!(fonts.iter().any(|(k, _)| k.starts_with(b"PCLa")));
         assert!(matches!(&lines[0][..], [Piece::Shaped(c), Piece::Latin(rest)] if shaped.code(&c[0]).is_some() && rest == " 北"), "{lines:?}");
         assert_eq!(first_undrawable_in_line(" 北"), Some('北'));
+        assert_eq!((first_undrawable_with_fallback("Łukasz\nпривет é"), first_undrawable_with_fallback("Łukasz 北")), (None, Some('北')));
     }
 
     #[test]

@@ -66,7 +66,7 @@ fn places_apply_leaves_that_still_hold_the_removed_text_are_counted_and_kept() {
     mark(&mut doc, 0, &[[55.0, 95.0, 90.0, 110.0]], "");
     let r = apply(&mut doc, None).unwrap();
     assert_eq!(r.glyphs, 7, "{r:?}");
-    assert_eq!(r.still_holding, Elsewhere { bookmarks: 2, attachments: 3, comments: 3, xmp: 1, unsearched: false }, "{r:?}");
+    assert_eq!(r.still_holding, Elsewhere { bookmarks: 2, attachments: 3, unread_attachments: 0, comments: 3, xmp: 1, unsearched: false }, "{r:?}");
     assert_eq!(r.still_holding.total(), 9);
     assert_eq!(held(&doc), before, "counting changes nothing");
     let catalog = doc.get(doc.root().unwrap()).as_dict().cloned().unwrap();
@@ -96,7 +96,7 @@ fn places_count_whenever_they_hold_text_if_the_removed_text_is_unknown() {
     let r = apply(&mut doc, None).unwrap();
     // Every bookmark title, every attachment (each has a name), every comment but the pop-up,
     // and both XMP packets (the font's too).
-    assert_eq!(r.still_holding, Elsewhere { bookmarks: 3, attachments: 4, comments: 5, xmp: 2, unsearched: true }, "{r:?}");
+    assert_eq!(r.still_holding, Elsewhere { bookmarks: 3, attachments: 4, unread_attachments: 0, comments: 5, xmp: 2, unsearched: true }, "{r:?}");
     assert_eq!(held(&doc), before);
 }
 
@@ -110,4 +110,68 @@ fn a_looping_outline_is_read_once() {
     mark(&mut doc, 0, &[[55.0, 95.0, 90.0, 110.0]], "");
     let r = apply(&mut doc, None).unwrap();
     assert_eq!(r.still_holding.bookmarks, 2, "{r:?}");
+}
+
+/// [`page_with_places`] with only the attachment `c.txt` changed: it embeds `data`, and its name
+/// says nothing.
+fn attached(data: &[u8]) -> Elsewhere {
+    let mut doc = page_with_places(FONT);
+    let file = doc.add(Object::Stream(Stream::from_raw(Dict::new(), data.to_vec())));
+    let mut ef = Dict::new();
+    ef.set(b"F".to_vec(), Object::Ref(file));
+    ef.set(b"UF".to_vec(), Object::Ref(file));
+    doc.update_dict(ObjRef::new(13, 0), |d| d.set(b"EF".to_vec(), Object::Dict(ef.clone()))).unwrap();
+    mark(&mut doc, 0, &[[55.0, 95.0, 90.0, 110.0]], "");
+    apply(&mut doc, None).unwrap().still_holding
+}
+
+/// What an attached file says is searched, not only what it is called.
+#[test]
+fn attachments_whose_content_holds_the_removed_text_are_counted() {
+    let count = |data: &[u8]| {
+        let e = attached(data);
+        (e.attachments, e.unread_attachments)
+    };
+    assert_eq!(count(b"Nothing of note."), (3, 0));
+    assert_eq!(count(b"Minutes: Bluefin starts in May."), (4, 0));
+    let wide: Vec<u8> = [0xFF, 0xFE].into_iter().chain("About Bluefin".encode_utf16().flat_map(u16::to_le_bytes)).collect();
+    assert_eq!(count(&wide), (4, 0), "UTF-16");
+    assert_eq!(count(b"<html><b>Blue</b><i>fin</i></html>"), (4, 0), "a word split by markup");
+    // What can't be searched is said to be so, not passed over.
+    assert_eq!(count(b"PK\x03\x04\x14\0\0\0"), (3, 1), "an archive or Office file");
+    assert_eq!(count(b"{\\rtf1 Nothing}"), (3, 1), "RTF may spell a word in escapes");
+    assert_eq!(count(b"%PDF-1.7 damaged"), (3, 1));
+}
+
+/// An attached PDF is searched as a document: its pages, and the files attached to it.
+#[test]
+fn attached_pdfs_are_searched_too() {
+    let page = |text: &[u8]| {
+        pdf(vec![
+            b"<< /Type /Catalog /Pages 2 0 R >>".to_vec(),
+            b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>".to_vec(),
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>".to_vec(),
+            stream("", text),
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>".to_vec(),
+        ])
+    };
+    let saved = |doc: &Document| pdfcraft_cos::write_full(doc, &SaveOptions::default()).unwrap();
+    let clean = saved(&page(b"BT /F1 10 Tf 10 100 Td (Annual figures) Tj ET"));
+    let e = attached(&clean);
+    assert_eq!((e.attachments, e.unread_attachments), (3, 0));
+    let held = saved(&page(b"BT /F1 10 Tf 10 100 Td (The Bluefin plan) Tj ET"));
+    let e = attached(&held);
+    assert_eq!((e.attachments, e.unread_attachments), (4, 0));
+    let mut outer = page(b"BT /F1 10 Tf 10 100 Td (Annual figures) Tj ET");
+    let file = outer.add(Object::Stream(Stream::from_raw(Dict::new(), held)));
+    let names = [
+        Object::String(pdfcraft_cos::PdfString::literal(b"a.pdf".to_vec())),
+        Object::Dict([(b"EF".to_vec(), Object::Dict([(b"F".to_vec(), Object::Ref(file))].into_iter().collect()))].into_iter().collect()),
+    ];
+    let tree: Dict =
+        [(b"EmbeddedFiles".to_vec(), Object::Dict([(b"Names".to_vec(), Object::Array(names.to_vec()))].into_iter().collect()))].into_iter().collect();
+    let root = outer.root().unwrap();
+    outer.update_dict(root, |d| d.set(b"Names".to_vec(), Object::Dict(tree.clone()))).unwrap();
+    let e = attached(&saved(&outer));
+    assert_eq!((e.attachments, e.unread_attachments), (4, 0), "a file attached to the attached PDF");
 }

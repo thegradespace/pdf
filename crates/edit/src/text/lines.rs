@@ -817,10 +817,12 @@ pub(crate) fn form_call(
 /// The lines a page shows as it reads, including text drawn by form XObjects (which
 /// [`text_lines`] leaves out because it can only rewrite the page's own streams). Lines from a
 /// form carry a stream number past the page's streams, one per form drawn. The flag is `true`
-/// when forms past [`MAX_FORM_DEPTH`] or [`MAX_FORM_VISITS`] were left unread.
-pub(super) fn reading_lines(doc: &Document, page: usize) -> Result<(Vec<TextLine>, bool), EditError> {
+/// when forms past [`MAX_FORM_DEPTH`] or [`MAX_FORM_VISITS`] were left unread. A line ends at a
+/// rule of `grid`: beyond it is another cell.
+pub(super) fn reading_lines(doc: &Document, page: usize, grid: &crate::rules::GridRules) -> Result<(Vec<TextLine>, bool), EditError> {
     struct Walk<'a> {
         doc: &'a Document,
+        grid: &'a crate::rules::GridRules,
         lines: Vec<TextLine>,
         next_stream: usize,
         path: Vec<pdfcraft_cos::ObjRef>,
@@ -835,6 +837,7 @@ pub(super) fn reading_lines(doc: &Document, page: usize) -> Result<(Vec<TextLine
         let shown = interpret(w.doc, ops, resources, &mut cache, carry, Some(&mut invoked), Some(properties))?;
         let mut last = None;
         let mut last_stream = None;
+        let mut last_rect: Option<[f64; 4]> = None;
         let mut forms = invoked.into_iter().peekable();
         for s in shown {
             while let Some((i, name, ts)) = forms.next_if(|f| f.0 < s.op) {
@@ -851,6 +854,9 @@ pub(super) fn reading_lines(doc: &Document, page: usize) -> Result<(Vec<TextLine
             let si = stream(s.op);
             // Text from another stream starts a new line, as when each stream was read alone.
             if last_stream.replace(si).is_some_and(|prev| prev != si) {
+                last = None;
+            }
+            if last_rect.replace(s.rect).is_some_and(|prev| last.is_some() && w.grid.part(&prev, &s.rect)) {
                 last = None;
             }
             add_shown(&mut w.lines, &mut last, s, si);
@@ -905,7 +911,7 @@ pub(super) fn reading_lines(doc: &Document, page: usize) -> Result<(Vec<TextLine
     let res = p.dict.get(b"Resources").map(|r| doc.resolve(r)).and_then(|r| r.as_dict().cloned()).unwrap_or_default();
     let mut decode = DecodeBudget::page();
     let streams = content_streams_within(doc, &p.dict, &mut decode)?;
-    let mut w = Walk { doc, lines: Vec::new(), next_stream: streams.len(), path: Vec::new(), budget: FormBudget::new(decode) };
+    let mut w = Walk { doc, grid, lines: Vec::new(), next_stream: streams.len(), path: Vec::new(), budget: FormBudget::new(decode) };
     let mut carry = Carry::new();
     // Read the page's streams as the one stream they are, in one pass, as rendering and editing
     // do: a comment, an operator's operands or a marked-content sequence (its /ActualText too)

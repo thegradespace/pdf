@@ -6143,7 +6143,11 @@ fn redact_apply_reports_places_that_still_hold_the_removed_text() {
     ok(&mut a, "comment_add", json!({ "doc": doc, "page": 1, "type": "note", "at": [300, 500], "contents": "Looks good" }));
     ok(&mut a, "redact_mark", json!({ "doc": doc, "find": "Bluefin" }));
     let r = ok(&mut a, "redact_apply", json!({ "doc": doc }));
-    assert_eq!(r["still_holding"], json!({ "bookmarks": 1, "attachments": 0, "comments": 1, "xmp": 0, "total": 2, "unsearched": false }), "{r}");
+    assert_eq!(
+        r["still_holding"],
+        json!({ "bookmarks": 1, "attachments": 0, "unread_attachments": 0, "comments": 1, "xmp": 0, "total": 2, "unsearched": false }),
+        "{r}"
+    );
     // Said in the warnings too, with the other edit notices.
     assert_eq!(
         r["warnings"],
@@ -10255,13 +10259,14 @@ fn pdfa_through_tools() {
     assert_eq!(r["compliant"], false);
     assert!(r["issues"].as_array().unwrap().iter().any(|i| i["clause"] == "6.6.2.1"), "{r}");
     let r = ok(&mut a, "pdfa_convert", json!({ "doc": doc, "level": "3b" }));
-    assert_eq!(r["declared"]["pdfa"], "PDF/A-3b", "{r}");
-    assert!(r["issues"].as_array().unwrap().iter().all(|i| i["fixable"] == false), "{r}");
+    // The page's Helvetica isn't embedded, so the file isn't PDF/A and isn't labelled as it.
+    assert_eq!((&r["compliant"], &r["declared"]["pdfa"]), (&json!(false), &Value::Null), "{r}");
+    let issues = r["issues"].as_array().unwrap();
+    assert!(issues.iter().any(|i| i["clause"] == "6.2.11.4" && i["fixable"] == false), "{r}");
+    assert!(issues.iter().all(|i| i["fixable"] == false || i["clause"] == "6.6.4"), "only the label is left to fix: {r}");
     assert!(a.call("pdfa_verify", &json!({ "doc": doc, "level": "9z" })).is_err());
-    ok(&mut a, "standards_remove_id", json!({ "doc": doc, "standard": "pdfa" }));
-    let r = ok(&mut a, "pdfa_verify", json!({ "doc": doc }));
-    assert!(r["declared"]["pdfa"].is_null() && !r["declared"]["output_intents"].as_array().unwrap().is_empty(), "{r}");
-    assert!(matches!(a.call("standards_remove_id", &json!({ "doc": doc, "standard": "pdfa" })), Err(ToolError::Failed(_))), "nothing left");
+    assert!(!r["declared"]["output_intents"].as_array().unwrap().is_empty(), "{r}");
+    assert!(matches!(a.call("standards_remove_id", &json!({ "doc": doc, "standard": "pdfa" })), Err(ToolError::Failed(_))), "no label to remove");
 }
 
 #[test]
@@ -13218,13 +13223,14 @@ fn convert_colours_through_tools() {
     assert_eq!(r["undo"], "Convert colours");
     assert_eq!(r["loses_conformance"], json!([]), "{r}");
     assert!(matches!(a.call("doc_convert_colours", &json!({ "doc": doc, "to": "lab" })), Err(ToolError::InvalidArgs(_))));
-    // A file that declares a standard is told what it may have lost.
+    // A file that declares a standard is told what it may have lost. This one can't be labelled
+    // PDF/A (its Helvetica isn't embedded), so the colour profile is all it declares.
     ok(&mut a, "pdfa_convert", json!({ "doc": doc, "level": "3b" }));
     ok(&mut a, "page_add_text", json!({ "doc": doc, "page": 1, "text": "Blue", "at": [20, 40], "color": "#0000FF" }));
     let r = ok(&mut a, "doc_convert_colours", json!({ "doc": doc, "to": "cmyk", "pages": [1] }));
     let loses = r["loses_conformance"].as_array().unwrap();
-    assert_eq!(loses[0], "PDF/A-3b", "{r}");
-    assert!(loses[1].as_str().unwrap().starts_with("output intent "), "{r}");
+    assert_eq!(loses.len(), 1, "{r}");
+    assert!(loses[0].as_str().unwrap().starts_with("output intent "), "{r}");
 }
 
 /// Fix hairlines through the tools: counts what changed, and reports zero without an edit.

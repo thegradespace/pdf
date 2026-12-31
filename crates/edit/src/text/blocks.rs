@@ -417,8 +417,32 @@ pub struct ReadingBlocks {
 /// whose `/Contents` alone runs past its decode budget is an [`EditError::Invalid`], not a
 /// truncated result.
 pub fn reading_blocks_checked(doc: &Document, page: usize) -> Result<ReadingBlocks, EditError> {
-    let (lines, truncated) = reading_lines(doc, page)?;
-    Ok(ReadingBlocks { blocks: regions::group_reading_blocks(&lines), truncated })
+    reading_blocks_ruled(doc, page, &[])
+}
+
+/// [`reading_blocks_checked`] of a page that draws `rules` ([`crate::page_rules`]): text in
+/// different cells of a grid they draw is never one paragraph, however near it is.
+pub fn reading_blocks_ruled(doc: &Document, page: usize, rules: &[[f64; 4]]) -> Result<ReadingBlocks, EditError> {
+    let grid = crate::rules::GridRules::of(rules);
+    let (lines, truncated) = reading_lines(doc, page, &grid)?;
+    if grid.is_empty() {
+        return Ok(ReadingBlocks { blocks: regions::group_reading_blocks(&lines), truncated });
+    }
+    // The lines of each cell, the cells in the order the page draws them; first those in none.
+    let mut cells: Vec<Vec<TextLine>> = vec![Vec::new()];
+    let mut place: HashMap<crate::rules::RuledBox, usize> = HashMap::new();
+    for line in lines {
+        let k = grid.box_of(&line.rect).map_or(0, |b| {
+            *place.entry(b).or_insert_with(|| {
+                cells.push(Vec::new());
+                cells.len() - 1
+            })
+        });
+        if let Some(cell) = cells.get_mut(k) {
+            cell.push(line);
+        }
+    }
+    Ok(ReadingBlocks { blocks: cells.iter().flat_map(|lines| regions::group_reading_blocks(lines)).collect(), truncated })
 }
 
 // An ideographic space carries intentional Japanese spacing, including paragraph indentation.

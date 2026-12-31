@@ -338,12 +338,11 @@ fn choice(options: Vec<(String, String)>, default: &str) -> ParamKind {
     ParamKind::choice(options.into_iter().map(|(id, label)| (id, label.into())).collect(), Some(default.to_string()))
 }
 
-/// The Color or Grayscale Images block.
-fn image_rows(block: &str, title: &str, defaults: &ImageSettings) -> Vec<Param> {
+/// The Color or Grayscale Images tab.
+fn image_rows(block: &str, defaults: &ImageSettings) -> Vec<Param> {
     let jpeg = FieldValue::Text("jpeg".into());
     let options = [("jpeg", "JPEG"), ("flate", tl!("ZIP")), ("retain", tl!("Retain existing"))];
     vec![
-        Param::section(tl!(title).to_string()),
         bool_row(key(block, DOWNSAMPLE), "Bicubic downsampling to", defaults.downsample),
         ppi_row(block, TARGET_PPI, "Resolution (ppi)", defaults.target_ppi),
         ppi_row(block, ABOVE_PPI, "For images above (ppi)", defaults.above_ppi),
@@ -361,11 +360,10 @@ fn image_rows(block: &str, title: &str, defaults: &ImageSettings) -> Vec<Param> 
     ]
 }
 
-/// The Monochrome Images block.
+/// The Monochrome Images tab.
 fn mono_rows(defaults: &MonoSettings) -> Vec<Param> {
     let options = [("ccitt", tl!("CCITT Group 4")), ("jbig2", tl!("JBIG2 (lossless)")), ("retain", tl!("Retain existing"))];
     vec![
-        Param::section(tl!("Monochrome Images")),
         bool_row(key(MONO, DOWNSAMPLE), "Downsample to", defaults.downsample),
         ppi_row(MONO, TARGET_PPI, "Resolution (ppi)", defaults.target_ppi),
         ppi_row(MONO, ABOVE_PPI, "For images above (ppi)", defaults.above_ppi),
@@ -401,7 +399,7 @@ fn toggle_rows(tab: usize) -> Vec<Param> {
     rows
 }
 
-/// The Optimizer's dialog over its values: Preset and Compatibility above four tabs.
+/// The Optimizer's dialog over its values: Preset and Compatibility above the tabs.
 fn build_optimizer(fields: &mut DialogFields) -> ParamDialog<'_> {
     let defaults = Settings::default();
     let preset = [("standard", tl!("Standard")), ("mobile", tl!("Mobile")), (CUSTOM, tl!("Custom"))];
@@ -413,13 +411,14 @@ fn build_optimizer(fields: &mut DialogFields) -> ParamDialog<'_> {
         Param::new(PRESET, tl!("Settings"), choice(preset.iter().map(|(id, l)| (id.to_string(), l.to_string())).collect(), "standard")),
         Param::new(COMPATIBILITY, tl!("Compatibility"), choice(compatibility, Compatibility::Retain.name())),
     ];
-    let mut images = vec![bool_row(MERGE_FRAGMENTS, "Merge image fragments", defaults.merge_fragments)];
-    images.extend(image_rows(COLOR, "Color Images", &defaults.color));
-    images.extend(image_rows(GRAY, "Grayscale Images", &defaults.gray));
-    images.extend(mono_rows(&defaults.mono));
+    // A tab for each kind of image: together their rows are taller than a small window.
+    let mut discard = vec![bool_row(MERGE_FRAGMENTS, "Merge image fragments", defaults.merge_fragments)];
+    discard.extend(toggle_rows(1));
     let tabs = vec![
-        ParamTab::new(tl!("Images"), images),
-        ParamTab::new(tl!("Discard Objects"), toggle_rows(1)),
+        ParamTab::new(tl!("Color Images"), image_rows(COLOR, &defaults.color)),
+        ParamTab::new(tl!("Grayscale Images"), image_rows(GRAY, &defaults.gray)),
+        ParamTab::new(tl!("Monochrome Images"), mono_rows(&defaults.mono)),
+        ParamTab::new(tl!("Discard Objects"), discard),
         ParamTab::new(tl!("Discard User Data"), toggle_rows(2)),
         ParamTab::new(tl!("Clean Up"), toggle_rows(3)),
     ];

@@ -133,6 +133,14 @@ fn main() -> Result<(), String> {
         }
         std::thread::sleep(Duration::from_millis(30));
     }
+    // SHOT_COMMAND=id runs that command first, such as one that opens a dialog.
+    if let Ok(id) = std::env::var("SHOT_COMMAND") {
+        let ctx = harness.ctx.clone();
+        if !harness.state_mut().execute(&ctx, &id) {
+            return Err(format!("SHOT_COMMAND: {id} did not run"));
+        }
+        harness.run_steps(6);
+    }
     // SHOT_POINTER=x,y puts the pointer there; SHOT_DRAG=dx,dy then drags from it with the button held.
     let point = |name: &str| {
         let text = std::env::var(name).ok()?;

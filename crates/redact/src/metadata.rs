@@ -445,6 +445,11 @@ impl Search {
         matches!(self.lookup, Lookup::Everything)
     }
 
+    /// The work limit ran out, so a "yes" may only mean "not looked".
+    pub(crate) fn spent(&self) -> bool {
+        self.work.0.get() == 0
+    }
+
     /// Does `text` hold the removed text: a term, or wholly part of a removed run? Past the
     /// work limit, yes (fail-closed).
     pub(crate) fn text(&self, text: &str) -> bool {

@@ -61,6 +61,7 @@ use std::fmt::Write as _;
 
 use pdfcraft_cos::ObjRef;
 
+pub(crate) mod attached;
 mod extract;
 mod geometry;
 pub(crate) mod limits;

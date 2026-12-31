@@ -16282,3 +16282,40 @@ fn inline_conversions_refuse_office_documents_without_running_libreoffice() {
     assert_eq!(s.convert_to_pdf_inline("notes.txt", &Arc::new(b"hello".to_vec())).unwrap().0, SourceKind::Text);
     assert!(s.as_pdf_inline("scan.jpg", &Arc::new(jpeg_bytes())).unwrap().starts_with(b"%PDF-"));
 }
+
+/// Tables whose cells the page rules are exported cell by cell, also when the columns are narrow
+/// enough for neighbouring words to pass for one phrase, and the numbers are set to the right.
+#[test]
+fn ruled_tables_keep_their_cells_in_word_export() {
+    let rows = [["Item", "Qty", "Price"], ["Apples", "12", "3.50"], ["Pears", "4", "11.20"], ["", "", "14.70"]];
+    let (xs, top, high) = ([20.0, 62.0, 90.0, 125.0], 180.0, 18.0);
+    for joined in [false, true] {
+        let mut content = String::from("0.5 w\n");
+        for i in 0..=rows.len() {
+            let y = top - high * i as f64;
+            content += &format!("{} {y} m {} {y} l S\n", xs[0], xs[3]);
+        }
+        for x in xs {
+            content += &format!("{x} {} m {x} {top} l S\n", top - high * rows.len() as f64);
+        }
+        // One text object for all of it, as some programs write, or one for each cell.
+        content += if joined { "BT /F1 10 Tf\n" } else { "" };
+        for (i, row) in rows.iter().enumerate() {
+            for (k, text) in row.iter().enumerate().filter(|(_, t)| !t.is_empty()) {
+                let wide = pdfcraft_fonts::helvetica_width(text, 10.0);
+                let x = if k == 0 { xs[0] + 3.0 } else { xs[k + 1] - 3.0 - wide };
+                let y = top - high * i as f64 - 13.0;
+                content += &if joined { format!("1 0 0 1 {x} {y} Tm ({text}) Tj\n") } else { format!("BT /F1 10 Tf {x} {y} Td ({text}) Tj ET\n") };
+            }
+        }
+        content += if joined { "ET\n" } else { "" };
+        content += "BT /F1 10 Tf 20 60 Td (Paid in full.) Tj ET";
+        let mut s = Session::new();
+        let id = s.open("table.pdf", None, Arc::new(one_line_page("/Font << /F1 4 0 R >>", &content)), None).unwrap();
+        let html = String::from_utf8(s.get(id).unwrap().export_office(compare::OfficeFormat::HtmlSimple)).unwrap();
+        let cells: Vec<&str> = html.split("<td").skip(1).filter_map(|c| c.split_once('>')?.1.split_once("</td>")).map(|c| c.0).collect();
+        let expected: Vec<&str> = rows.iter().flatten().copied().collect();
+        assert_eq!(cells.iter().map(|c| c.trim()).collect::<Vec<_>>(), expected, "joined {joined}: {html}");
+        assert!(html.contains("Paid in full."), "{html}");
+    }
+}

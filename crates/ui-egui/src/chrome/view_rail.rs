@@ -79,8 +79,16 @@ fn controls(app: &mut PdfCraftApp, ui: &mut Ui) {
     // The percent suffix and three digits need the rail's full width, not an icon button's width.
     let zoom_size = egui::vec2(ui.available_width(), field_size.y);
     let (zoom_rect, _) = ui.allocate_exact_size(zoom_size, egui::Sense::hover());
-    let field = ZoomField::new("Zoom", view.canvas_view(), page_size).scale(ZoomScale::Points).show_at(ui, zoom_rect);
-    if let Some(edited) = field.view.committed() {
+    // Whole percents, as the rail has no room for "102.35%" (a fit to the window is rarely a whole one).
+    let whole = view.canvas_view().map(|mut shown| {
+        shown.zoom = ((shown.zoom * 100.0).round() / 100.0).max(0.01);
+        shown
+    });
+    let field = ZoomField::new("Zoom", whole, page_size).scale(ZoomScale::Points).show_at(ui, zoom_rect);
+    // Text that is no number commits the shown percent: the view keeps its exact zoom then.
+    if let Some(edited) = field.view.committed()
+        && whole.is_none_or(|shown| shown.zoom != edited.zoom)
+    {
         view.apply_canvas_view(edited);
     }
 
