@@ -573,6 +573,7 @@ impl PdfCraftApp {
                     view.redactions_undone_after_save = 0;
                     view.saved_redactions_cut_off = false;
                 }
+                crate::support::saved(self);
                 true
             }
             Err(e) => {

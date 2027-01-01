@@ -64,6 +64,7 @@ mod home;
 mod hotbar;
 mod panels;
 pub mod panes;
+pub mod support;
 pub mod tab_group;
 pub use print_ui::{
     DefaultPaperSource, DriverDialog, Handling as PrintHandling, OptionsSource, PrintDraft, PrinterPapersSource, PrinterSetup, PrinterSource,
@@ -529,6 +530,8 @@ pub struct PdfCraftApp {
     pub(crate) script_shown: Option<js_ui::ScriptShown>,
     /// The notices posted since the last pass, which `notices::show` hands to the toast service.
     pub(crate) posted_notices: Vec<craft::ui::notices::PostedNotice>,
+    /// The card that asks for a star or a tip.
+    pub(crate) support: support::State,
     /// The text of the last refused edit's notice, for a dialog that shows the refusal in place.
     pub(crate) last_edit_refusal: Option<String>,
     /// The notice center that posts them and shows the cards.

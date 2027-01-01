@@ -470,6 +470,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     c("help.app_page", "Report a problem", HELP, None, Nothing, "messages-square"),
     c("help.github", "Gradespace PDF on GitHub", HELP, None, Nothing, "code-xml"),
     c("help.check_updates", "Check for updates…", HELP, None, Nothing, "cloud"),
+    c("help.support", "Support Gradespace…", HELP, None, Nothing, "info"),
     c("help.about", "About Gradespace PDF", HELP, None, Nothing, "info"),
 ];
 

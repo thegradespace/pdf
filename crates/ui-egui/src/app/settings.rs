@@ -326,6 +326,19 @@ pub fn portable_dir() -> Option<PathBuf> {
     }
 }
 
+/// The record of the star-or-tip card, beside the settings folder; `None` for a Nightly build and on the web.
+pub fn support_record() -> Option<PathBuf> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let own = [PdfCraftSettings::FOLDER_NAME, PdfCraftSettings::APP_ID];
+        if is_nightly() { None } else { resolution().dir.as_deref().map(|dir| crate::support::shared_record(dir, &own)) }
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        None
+    }
+}
+
 /// Opens the settings store at the folder [`resolution`] chose (in memory when it chose none),
 /// importing the last release's `app.ron` on first run (never in isolated Nightly mode); on the web,
 /// over the browser's storage.

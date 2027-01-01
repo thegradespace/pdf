@@ -78,6 +78,17 @@ impl StackDialog for HelpDialog {
                         }
                     });
                 });
+                card(ui, "Support Gradespace", |ui| {
+                    Text::new(crate::support::WORDS).show(ui);
+                    ui.horizontal_wrapped(|ui| {
+                        if Button::new("Star on GitHub").show(ui).clicked() {
+                            ask = Some(Ask::Url(brand::SOURCE_URL.to_string()));
+                        }
+                        if Button::new("Leave a tip").show(ui).clicked() {
+                            ask = Some(Ask::Url(crate::support::TIP_URL.to_string()));
+                        }
+                    });
+                });
                 card(ui, "Privacy", |ui| {
                     for text in PRIVACY {
                         Text::new(text).show(ui);

@@ -763,6 +763,10 @@ fn app_creator<'a>(
         app.apply_settings(settings.get());
         app.print_draft.start_on(pdfcraft_ui_egui::paper::Paper::system());
         app.attach_settings(settings);
+        // The card that asks for a star or a tip: one record for all the Gradespace apps.
+        if let Some(record) = pdfcraft_ui_egui::settings::support_record() {
+            app.set_support_record(record);
+        }
         #[cfg(target_os = "windows")]
         if let Some(window) = cc.winit_window() {
             window_placement::restore(window, cc.storage, cc.egui_ctx.zoom_factor());

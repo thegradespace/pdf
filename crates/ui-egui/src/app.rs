@@ -541,6 +541,7 @@ impl PdfCraftApp {
             #[cfg(not(target_arch = "wasm32"))]
             document_fonts: None,
             pending_urls: Vec::new(),
+            support: crate::support::State::default(),
             startup_superseded: false,
             startup_files: Vec::new(),
             community_card_closed: false,
@@ -933,6 +934,7 @@ impl PdfCraftApp {
         // Dialogs and notices show in full screen too: a refused field value or a failed save must be seen.
         dialogs::show(self, ui);
         crate::notices::show(self, ui);
+        crate::support::show(self, ui);
         // A notice or progress change made after the notices' turn (a finished job's result) is posted next pass: ask for it.
         if !self.posted_notices.is_empty() || !self.progress_requests.is_empty() {
             ctx.request_repaint();

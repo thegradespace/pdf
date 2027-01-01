@@ -1403,6 +1403,36 @@ fn the_window_title_marks_unsaved_changes_until_saved() {
     assert_eq!(s.window_title, "b.pdf — Gradespace PDF", "saved");
 }
 
+/// The fifth day's save brings up the card that asks for a star or a tip, and no later save does.
+#[test]
+fn a_save_on_the_fifth_day_asks_for_support_once() {
+    use pdfcraft_engine::Edit;
+    let dir = std::env::temp_dir().join(format!("gs-support-save-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let record = dir.join("support.txt");
+    std::fs::write(&record, "1\n2\n3\n4\n").unwrap();
+    let files = Arc::new(ScriptedFiles::answering([Picked::Paths(vec![dir.join("b.pdf")])]));
+    let mut h = harness_on(files, &Written::default());
+    h.state_mut().set_support_record(record);
+    h.run_steps(2);
+    for (subject, asks) in [("Budget", true), ("Budget two", false)] {
+        let s = h.state_mut();
+        let id = s.views[s.active.unwrap()].id;
+        s.session.apply(id, Edit::SetInfo { key: "Subject".into(), value: subject.into() }).unwrap();
+        assert!(h.execute("file.save"));
+        h.run_steps(4);
+        let s = h.state();
+        assert!(!s.session.get(s.views[s.active.unwrap()].id).unwrap().dirty, "{subject} is saved");
+        assert_eq!(h.query_by_label("Leave a tip").is_some(), asks, "{subject}");
+        if asks {
+            h.get_by_label("No thanks").click();
+            h.run_steps(3);
+            assert!(h.query_by_label("Leave a tip").is_none(), "No thanks closes the card");
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// #3640: text typed but not yet applied is unsaved work too, as closing the tab says, so the
 /// title marks it.
 #[test]
