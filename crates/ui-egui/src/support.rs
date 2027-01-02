@@ -70,6 +70,7 @@ fn ask_on(record: &Path, day: u64) -> bool {
 
 /// A document was written to its file: that may bring the card up.
 pub(crate) fn saved(app: &mut PdfCraftApp) {
+    app.recent_share.saved();
     let Some(record) = &app.support.record else { return };
     let day = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |t| t.as_secs() / 86_400);
     if ask_on(record, day) {
@@ -80,6 +81,7 @@ pub(crate) fn saved(app: &mut PdfCraftApp) {
 impl PdfCraftApp {
     /// Where the suite's record is; the desktop app sets it, so only it ever asks.
     pub fn set_support_record(&mut self, record: PathBuf) {
+        self.recent_share.beside(&record);
         self.support.record = Some(record);
     }
     /// Shows the card now.

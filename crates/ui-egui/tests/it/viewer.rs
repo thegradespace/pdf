@@ -1403,6 +1403,24 @@ fn the_window_title_marks_unsaved_changes_until_saved() {
     assert_eq!(s.window_title, "b.pdf — Gradespace PDF", "saved");
 }
 
+/// A PDF saved under a new name joins the list Gradespace Suite shows, and the app's own.
+#[test]
+fn a_saved_file_is_listed_for_the_suite() {
+    let dir = std::env::temp_dir().join(format!("gs-recent-save-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let files = Arc::new(ScriptedFiles::answering([Picked::Paths(vec![dir.join("b.pdf")])]));
+    let mut h = harness_on(files, &Written::default());
+    h.state_mut().set_support_record(dir.join("support.txt"));
+    h.run_steps(2);
+    assert!(h.execute("file.save_as"));
+    h.run_steps(4);
+    let list = std::fs::read_to_string(dir.join("recent/pdf.json")).unwrap();
+    assert!(list.contains("b.pdf"), "{list}");
+    assert!(h.state().recent.iter().any(|r| r.name == "b.pdf" && r.pages > 0));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The fifth day's save brings up the card that asks for a star or a tip, and no later save does.
 #[test]
 fn a_save_on_the_fifth_day_asks_for_support_once() {

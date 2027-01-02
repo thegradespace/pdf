@@ -542,6 +542,7 @@ impl PdfCraftApp {
             document_fonts: None,
             pending_urls: Vec::new(),
             support: crate::support::State::default(),
+            recent_share: Default::default(),
             startup_superseded: false,
             startup_files: Vec::new(),
             community_card_closed: false,
@@ -751,6 +752,7 @@ impl eframe::App for PdfCraftApp {
 
     /// Starts an update that waits for the exit. On macOS the process ends before the app is dropped.
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.share_recent();
         #[cfg(not(target_arch = "wasm32"))]
         if !crate::settings::is_nightly() {
             self.updater.start_pending_update();
@@ -935,6 +937,7 @@ impl PdfCraftApp {
         dialogs::show(self, ui);
         crate::notices::show(self, ui);
         crate::support::show(self, ui);
+        self.share_recent();
         // A notice or progress change made after the notices' turn (a finished job's result) is posted next pass: ask for it.
         if !self.posted_notices.is_empty() || !self.progress_requests.is_empty() {
             ctx.request_repaint();
