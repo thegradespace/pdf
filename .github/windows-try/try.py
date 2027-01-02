@@ -68,7 +68,7 @@ class App:
         except OSError as e: return {"error": str(e)}
     def run(self, c, p=None): return self.call("engine.execute", {"command": c, "params": p or {}})
     def shot(self, n):
-        if app == "pdf": desktop(n); return os.path.exists(os.path.join(out, n + ".png"))
+        if app in ("pdf", "write"): desktop(n); return os.path.exists(os.path.join(out, n + ".png"))
         r = self.call("ui.screenshot", {"path": os.path.join(out, n + ".png")}); time.sleep(1); return os.path.exists(os.path.join(out, n + ".png")) or r
     def quit(self):
         self.call("ui.quit" if app == "pdf" else "app.quit")
@@ -111,6 +111,10 @@ else:
 a.shot("2-after-saving"); desktop("2-desktop")
 mem = ps(f"[math]::Round((Get-Process -Id {a.p.pid}).WorkingSet64/1MB)"); print(f"INFO memory in use {mem} MB")
 code = a.quit(); check("it closes without a question after saving", code == 0, code)
+shared = os.path.join(os.environ["APPDATA"], "Gradespace", "recent", app + ".json")
+try: seen = [os.path.normcase(e["path"]) for e in json.load(open(shared, encoding="utf-8"))]
+except (OSError, ValueError, KeyError, TypeError) as e: seen = [repr(e)]
+check("the file is in the recent list that Suite reads", os.path.normcase(path) in seen, seen)
 body = ""
 if app in ("write", "slides"):
     if not os.path.exists(path): print("RESULT stopped: nothing was saved"); sys.exit(1)
